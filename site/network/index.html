@@ -132,7 +132,7 @@ body:not(.view-map) .map-only{display:none!important}
 #org-pop[hidden]{display:none}
 .mp-head{padding:12px 14px 10px;border-bottom:1px solid #30363d;position:relative;flex-shrink:0}
 .mp-name{font-size:14px;font-weight:700;color:#fb923c;padding-right:26px;line-height:1.3}
-.mp-close{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:4px;background:none;border:none;color:#8b949e;font-size:14px;cursor:pointer}
+.mp-close{position:absolute;top:8px;right:8px;z-index:2;width:24px;height:24px;border-radius:4px;background:none;border:none;color:#8b949e;font-size:14px;cursor:pointer}
 .mp-close:hover{background:#21262d;color:#e6edf3}
 .mp-meta{font-size:11px;color:#8b949e;margin-top:3px}
 .mp-body{overflow:auto;padding:4px 14px 14px}
@@ -194,11 +194,7 @@ body:not(.view-map) .map-only{display:none!important}
 .m-edge.dim{stroke-opacity:.03}
 .m-edge.lit{stroke:#fb923c;stroke-opacity:.85}
 .m-label{font-size:10px;fill:#e6edf3;text-anchor:middle;paint-order:stroke;stroke:#0d1117;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
-#map-info{position:absolute;left:10px;top:10px;z-index:5;background:rgba(22,27,34,.92);border:1px solid #30363d;border-radius:6px;padding:7px 10px;font-size:11px;line-height:1.5;color:#8b949e;max-width:300px}
-#map-info b{color:#e6edf3}
-#map-info summary{cursor:pointer}
-#map-info .mi-list{max-height:200px;overflow:auto;margin-top:4px;font-size:10px;color:#c9d1d9}
-#map-info .mi-list span{color:#484f58}
+#map-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:13px;color:#8b949e}
 /* MapLibre's controls, in the page's dark theme */
 .maplibregl-ctrl-group{background:#21262d!important;border:1px solid #30363d}
 .maplibregl-ctrl-group button+button{border-top-color:#30363d!important}
@@ -385,17 +381,18 @@ svg#graph-svg{cursor:default}
   #statbar::-webkit-scrollbar{display:none}
   #statbar .bar-right{flex-shrink:0}
 
-  /* The map's counts: a strip above the map (moved there by script) */
-  #map-info.strip{position:static;max-width:none;border:none;border-bottom:1px solid #30363d;border-radius:0;
-    background:#11161d;padding:4px 14px;font-size:11px;flex-shrink:0}
-  #map-info.strip .mi-list{max-height:30svh}
 
   #legend{left:8px;bottom:8px;max-width:calc(100% - 64px)}
   .leg-grid{grid-template-columns:auto}
 
-  /* Profile: over the lower part of the canvas, the selection stays visible above it */
-  #org-pop{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:60%}
-  #org-pop.floating{top:12svh;left:0;right:0;bottom:0;width:auto;max-width:none;height:auto;border-radius:12px 12px 0 0}
+  /* Profile: a full-height card that scrolls as a whole, head included, so
+     there is room to read; the ✕ stays at the top */
+  #org-pop{top:6px;left:6px;right:6px;bottom:6px;width:auto;max-width:none;display:block;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #org-pop.floating{top:8svh;left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:12px 12px 0 0}
+  #org-pop .mp-body{overflow:visible}
+  #org-pop .mp-close{position:sticky;top:8px;display:block;margin:8px 8px -32px auto;
+    width:30px;height:30px;font-size:15px;background:#21262d;border:1px solid #30363d}
   #canvas-wrap.pop-open .maplibregl-ctrl-bottom-right{right:0}
   #canvas-wrap.pop-open .maplibregl-ctrl-group{display:none}
 
@@ -501,8 +498,8 @@ svg#graph-svg{cursor:default}
 <!-- ═══ STATUS STRIP: counts ═════════════════════════════════════════════ -->
 <div id="statbar">
   <div class="stat s-count">Projects: <b id="s-matched">—</b></div>
+  <div class="stat s-count">Organisations: <b id="s-orgs">—</b></div>
   <div class="stat s-fund">Funding: <b id="s-fund">—</b> <span style="color:#8b949e;font-size:10px">of <b id="s-fund-total">—</b></span> (<b id="s-fund-pct" style="color:#d2a8ff">—</b>)</div>
-  <div class="stat">Excluded: <b id="s-excluded" style="color:#f85149">0</b></div>
   <div class="stat" id="s-pin-wrap" style="display:none;border-left:2px solid #3fb950;padding-left:7px">
     📌 <b id="s-pin-name" style="color:#e6edf3;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom"></b>
     <span style="color:#8b949e;font-size:10px">·</span>
@@ -522,7 +519,6 @@ svg#graph-svg{cursor:default}
   <svg id="graph-svg"></svg>
   <div id="map" class="map-only"></div>
   <svg id="map-svg" class="map-only"></svg>
-  <div id="map-info" class="map-only">Loading the map…</div>
   <aside id="org-pop" hidden aria-label="Profile"></aside>
   <details id="legend" open>
     <summary>Legend</summary>
@@ -1173,7 +1169,6 @@ function updateStats(projects) {
   document.getElementById('s-fund').textContent     =fmtEuro(fund);
   document.getElementById('s-fund-total').textContent=fmtEuro(totalFund);
   document.getElementById('s-fund-pct').textContent =`${fundPct}%`;
-  document.getElementById('s-excluded').textContent =excludedIds.size.toString();
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1269,6 +1264,7 @@ function renderNLOrgs(projects) {
   markSorted('orgTable', orgSort);
 
   document.getElementById('nl-org-count').textContent=sorted.length.toLocaleString();
+  document.getElementById('s-orgs').textContent=sorted.length.toLocaleString();
 
   const list=document.getElementById('orgs-list');
   list.innerHTML='';
@@ -2406,7 +2402,6 @@ function renderMap(projects){
   mLabelG.selectAll('text').data(nodes,n=>n.name).join('text')
     .attr('class',n=>n.isNL?'m-label':'m-label eu')
     .text(n=>n.name.length>34?n.name.slice(0,32)+'…':n.name);
-  renderMapInfo(nodes,unplaced,abroad);
   if(!mapFitted){ mapFitted=true; fitMapToNodes(); }   // first time: Europe with those abroad
   layoutMap();
   applyMapHighlight();
@@ -2544,20 +2539,14 @@ function renderPanel(){
   el.innerHTML=selectedProj ? projPanelHtml(selectedProj) : orgPanelHtml(selectedOrg, d);
   el.hidden=false;
   el.querySelector('.mp-body').scrollTop=0;
+  el.scrollTop=0;                       // a phone scrolls the whole card
   placePanel();
 
-  // Keep the selection in view: pan if the panel would cover it. On a phone
-  // the panel covers the lower part of the canvas, so the pan is upwards.
+  // Keep the selection in view: pan if the panel would cover it. Not on a
+  // phone: there the card covers the whole canvas until it is closed.
   const node=view==='map' && selectedOrg && mapNodes.find(x=>x.name===selectedOrg);
   const docked=!el.classList.contains('floating');
-  if(isMobile()){
-    const freeH=wrap.clientHeight-el.offsetHeight-16;
-    if(docked && node && node.y+node.rr>freeH) mapObj.panBy([0,node.y-freeH/2]);
-    if(docked && view==='network' && pinnedNode){
-      const t=d3.zoomTransform(svg.node()), sy=t.applyY(pinnedNode.y);
-      if(sy>freeH-10) svg.transition().duration(400).call(zoomBehavior.translateBy,0,(freeH/2-sy)/t.k);
-    }
-  } else {
+  if(!isMobile()){
     const free=wrap.clientWidth-el.offsetWidth-30;
     if(node && node.x+node.rr>free) mapObj.panBy([node.x+node.rr-free+40,0]);
     if(view==='network' && pinnedNode && docked){
@@ -2583,8 +2572,8 @@ function orgPanelHtml(name, d){
   const kws=[...kw].sort((a,b)=>(kwOn(b[0])-kwOn(a[0])) || b[1]-a[1]);
   const n=d.projs.length;
   return `
+    <button class="mp-close" title="Close (Esc)" aria-label="Close">✕</button>
     <div class="mp-head">
-      <button class="mp-close" title="Close (Esc)" aria-label="Close">✕</button>
       <div class="mp-name">${esc(name)}</div>
       <div class="mp-meta">${[esc(place), `${n} project${n!==1?'s':''}`,
         d.pi?`coordinator of ${d.pi}`:'', d.pt?`partner in ${d.pt}`:''].filter(Boolean).join(' · ')}</div>
@@ -2644,8 +2633,8 @@ function projPanelHtml(p){
   const piName=getPIName(p);
   const stat=(label,value,cls='')=>`<div class="mp-stat"><span>${label}</span><b class="${cls}">${value||'—'}</b></div>`;
   return `
+    <button class="mp-close" title="Close (Esc)" aria-label="Close">✕</button>
     <div class="mp-head">
-      <button class="mp-close" title="Close (Esc)" aria-label="Close">✕</button>
       <div class="mp-kicker"><span class="prog-badge ${p._progKey}">${PROG_SHORT[p._progKey]}</span>${p._ecosystex?ECO_BADGE:''}${esc(p.funding_scheme||'')}${status?` · ${esc(status)}`:''}</div>
       ${p._src==='ecosystex'?`<div class="mp-meta">ECOSYSTEX member project${p.category?` · ${esc(p.category)}`:''} · partners from ${p.members_source==='cordis'?'CORDIS':'the ECOSYSTEX list'}</div>`:''}
       <div class="mp-name proj">${esc(name)}</div>
@@ -2690,19 +2679,6 @@ function placePanel(){
   document.getElementById('org-pop').classList.toggle('floating', seen < r.height*0.5);
 }
 window.addEventListener('scroll',placePanel,{passive:true});
-
-function renderMapInfo(nodes,unplaced,abroad){
-  const miss=[...unplaced].sort((a,b)=>b[1]-a[1]);
-  const nl=nodes.filter(n=>n.isNL).length, eu=nodes.length-nl, approx=nodes.filter(n=>n.approx).length;
-  document.getElementById('map-info').innerHTML=
-    `<b>${nl}</b> Dutch organisations${abroadOrgs?` · <b>${eu}</b> abroad`:''} on the map
-    ${abroadOrgs&&approx?`<div>${approx} of those abroad in the middle of their country (city unknown)</div>`:''}
-    ${miss.length?`<details><summary>${miss.length} Dutch without a known location</summary>
-      <div class="mi-list">${miss.map(([n,c])=>`${esc(n)} <span>(${c})</span>`).join('<br>')}</div></details>`:''}
-    ${abroad.size?`<div>${abroad.size} organisations abroad ${abroadOrgs
-      ?'without a known country: see the network'
-      :'not shown: tick “Organisations abroad” to add them'}</div>`:''}`;
-}
 
 // The base map's style, without roads, railways, ferry routes, airports and buildings
 async function mapStyle(){
@@ -2774,7 +2750,7 @@ function setView(v){
   if(v==='map'){
     loadMapLibre()
       .then(()=>{ mapObj.resize(); render(); })
-      .catch(e=>{ mapLoading=null; document.getElementById('map-info').textContent='The map could not be loaded ('+e.message+').'; });
+      .catch(e=>{ mapLoading=null; document.getElementById('map').innerHTML=`<div id="map-error">The map could not be loaded (${esc(e.message)}).</div>`; });
   }
   render();
 }
@@ -2836,7 +2812,7 @@ wireSort('projTable', ()=>projSort, updateProjList);
 wireSort('orgTable',  ()=>orgSort,  renderNLOrgs);
 
 // ══════════════════════════════════════════════════════════════════════════
-// PHONES: filters behind a button, the map's counts above the map, the
+// PHONES: filters behind a button, the
 // tables as a bottom sheet (the layout itself is in the CSS, max-width:768px)
 // ══════════════════════════════════════════════════════════════════════════
 function isMobile(){ return window.matchMedia('(max-width:768px)').matches; }
@@ -2862,15 +2838,6 @@ function updateFiltersDot(){
   document.getElementById('filtersDot').textContent=n||'';
 }
 
-// The map's counts: on a phone a strip above the map instead of a box on it
-function placeMapInfo(){
-  const mi=document.getElementById('map-info'), strip=isMobile();
-  if(strip===mi.classList.contains('strip')) return;
-  mi.classList.toggle('strip',strip);
-  if(strip) document.getElementById('statbar').after(mi);
-  else document.getElementById('canvas-wrap').insertBefore(mi,document.getElementById('org-pop'));
-  if(mapObj) mapObj.resize();
-}
 
 // Tables: a sheet that stays down, showing its tabs, until dragged up or its
 // handle or a tab is tapped. Dragged, it follows the finger and settles open
@@ -2929,11 +2896,9 @@ handleEl.addEventListener('keydown',e=>{
 
 // Phone or not can change (rotating a tablet, resizing a window)
 window.matchMedia('(max-width:768px)').addEventListener('change',()=>{
-  placeMapInfo();
   setFiltersOpen(false);
   if(!document.getElementById('org-pop').hidden) placePanel();
 });
-placeMapInfo();
 // The legend starts folded on a phone; it is one tap away
 if(isMobile()) document.getElementById('legend').open=false;
 
