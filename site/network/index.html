@@ -26,8 +26,17 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#0d1117;c
   box-shadow:0 1px 3px rgba(0,0,0,.25);transition:background .15s,transform .15s}
 .tell-header .tell-home:hover,.tell-header .tell-home:focus-visible{background:#efe9f7;transform:translateX(-2px)}
 .tell-header .tell-home:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* "Deep dive": to the journal articles (site/articles/) */
+.tell-header .tell-deep{display:inline-flex;align-items:center;gap:7px;
+  padding:6.5px 15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.85);color:#fff;
+  font-size:13px;font-weight:700;line-height:1.2;text-decoration:none;white-space:nowrap;transition:background .15s}
+.tell-header .tell-deep::before{content:'';width:13px;height:13px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M11 11l4 4' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M11 11l4 4' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.tell-header .tell-deep:hover,.tell-header .tell-deep:focus-visible{background:rgba(255,255,255,.14)}
+.tell-header .tell-deep:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:768px){
-  .tell-header{padding:14px 20px}
+  .tell-header{padding:14px 20px;flex-wrap:wrap}
   .tell-header img{height:36px}
   .tell-header{gap:12px}
   .tell-header .tell-page-title{font-size:15px;padding-left:12px}
@@ -68,6 +77,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#0d1117;c
 .tog-btn.prog-erasmus.active{background:#238636;border-color:#3fb950}
 .tog-btn.prog-he.active     {background:#1f6feb;border-color:#388bfd}
 .tog-btn.prog-h2020.active  {background:#0969da;border-color:#1f6feb}
+.tog-btn.prog-other.active  {background:#be185d;border-color:#f472b6}
 
 .stat{font-size:12px;color:#8b949e;white-space:nowrap}
 .stat b{font-weight:700}
@@ -122,7 +132,7 @@ body:not(.view-map) .map-only{display:none!important}
 #org-pop[hidden]{display:none}
 .mp-head{padding:12px 14px 10px;border-bottom:1px solid #30363d;position:relative;flex-shrink:0}
 .mp-name{font-size:14px;font-weight:700;color:#fb923c;padding-right:26px;line-height:1.3}
-.mp-close{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:4px;background:none;border:none;color:#8b949e;font-size:14px;cursor:pointer}
+.mp-close{position:absolute;top:8px;right:8px;z-index:2;width:24px;height:24px;border-radius:4px;background:none;border:none;color:#8b949e;font-size:14px;cursor:pointer}
 .mp-close:hover{background:#21262d;color:#e6edf3}
 .mp-meta{font-size:11px;color:#8b949e;margin-top:3px}
 .mp-body{overflow:auto;padding:4px 14px 14px}
@@ -175,6 +185,7 @@ body:not(.view-map) .map-only{display:none!important}
 #map-svg.zooming .m-label{display:none}   /* labels would scale along while zooming */
 .m-node{fill:#c2410c;stroke:#fb923c;stroke-width:1.5;fill-opacity:.85;pointer-events:all;cursor:pointer;transition:opacity .15s}
 .m-node.eu{fill:#ca8a04;stroke:#facc15}
+.m-node.approx{stroke-dasharray:2 2;fill-opacity:.5}   /* placed in the middle of its country */
 .m-node.dim{opacity:.15}
 .m-node.center{stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 0 8px #fb923c)}
 .m-node.hit{stroke:#3fb950;stroke-width:3;filter:drop-shadow(0 0 7px #3fb950)}
@@ -183,11 +194,7 @@ body:not(.view-map) .map-only{display:none!important}
 .m-edge.dim{stroke-opacity:.03}
 .m-edge.lit{stroke:#fb923c;stroke-opacity:.85}
 .m-label{font-size:10px;fill:#e6edf3;text-anchor:middle;paint-order:stroke;stroke:#0d1117;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
-#map-info{position:absolute;left:10px;top:10px;z-index:5;background:rgba(22,27,34,.92);border:1px solid #30363d;border-radius:6px;padding:7px 10px;font-size:11px;line-height:1.5;color:#8b949e;max-width:300px}
-#map-info b{color:#e6edf3}
-#map-info summary{cursor:pointer}
-#map-info .mi-list{max-height:200px;overflow:auto;margin-top:4px;font-size:10px;color:#c9d1d9}
-#map-info .mi-list span{color:#484f58}
+#map-error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:13px;color:#8b949e}
 /* MapLibre's controls, in the page's dark theme */
 .maplibregl-ctrl-group{background:#21262d!important;border:1px solid #30363d}
 .maplibregl-ctrl-group button+button{border-top-color:#30363d!important}
@@ -263,6 +270,8 @@ body:not(.view-map) .map-only{display:none!important}
 .prog-badge.erasmus{background:#0d2a10;color:#3fb950}
 .prog-badge.he{background:#0d1f3c;color:#79c0ff}
 .prog-badge.h2020{background:#0d1830;color:#58a6ff}
+.prog-badge.other{background:#3a0d24;color:#f472b6}
+.prog-badge.eco{background:#2a2410;color:#e3b341;border:1px solid #6b5a1e}
 .excl-cb{width:13px;height:13px;accent-color:#3fb950;cursor:pointer;margin-top:2px}
 .role-indicator{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600;white-space:nowrap}
 .ri-pi{background:#2a1a00;color:#e3b341}
@@ -278,6 +287,7 @@ body:not(.view-map) .map-only{display:none!important}
 .node-erasmus {fill:#238636;stroke:#3fb950;stroke-width:1.5}
 .node-he      {fill:#1f6feb;stroke:#388bfd;stroke-width:1.5}
 .node-h2020   {fill:#0969da;stroke:#1f6feb;stroke-width:1.5}
+.node-other   {fill:#be185d;stroke:#f472b6;stroke-width:1.5}
 /* NL organisations → orange */
 .node-org-nl   {fill:#c2410c;stroke:#fb923c;stroke-width:1.5}
 /* Non-NL organisations → yellow/amber (warm, distinct from orange NL and cool project tones) */
@@ -303,6 +313,7 @@ text.top{font-weight:700;font-size:10px;paint-order:stroke;stroke:#0d1117;stroke
 .node-erasmus.h-pin {filter:drop-shadow(0 0 8px #3fb950)!important}
 .node-he.h-pin      {filter:drop-shadow(0 0 8px #388bfd)!important}
 .node-h2020.h-pin   {filter:drop-shadow(0 0 8px #1f6feb)!important}
+.node-other.h-pin   {filter:drop-shadow(0 0 8px #f472b6)!important}
 .node-org-nl.h-pin   {stroke-width:3.5!important;filter:drop-shadow(0 0 8px #fb923c)!important}
 .node-org-other.h-pin{stroke-width:3.5!important;filter:drop-shadow(0 0 8px #fbbf24)!important}
 svg#graph-svg{cursor:default}
@@ -323,6 +334,86 @@ svg#graph-svg{cursor:default}
 .spinner{width:38px;height:38px;border:3px solid #21262d;border-top-color:#1f6feb;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #load-s{font-size:12px;color:#484f58}
+
+/* ── Phones and small tablets ────────────────────────────────────────────
+   The network or map fills the screen. The filters fold behind a button and
+   open over the canvas, so it keeps its size; the counts are one row; the
+   map's counts sit above the map, not on it. The tables are a bottom sheet
+   that shows only its tabs until dragged up (or tapped). The page itself does
+   not scroll. Above 768px none of this applies. */
+#filterMore{display:contents}
+.mobile-only{display:none}
+@media (max-width:768px){
+  .mobile-only{display:revert}
+  html,body{overflow:hidden;overscroll-behavior:none}
+  :root{--peek:62px}
+  #viz{height:calc(100vh - var(--peek));height:calc(100svh - var(--peek));min-height:0;position:relative}
+
+  .tell-header{padding:8px 14px;gap:10px;flex-wrap:nowrap}
+  .tell-header img{height:26px}
+  .tell-header .tell-page-title{font-size:13px;padding-left:10px;min-height:26px;flex:1;min-width:0}
+  .tell-header .tell-home,.tell-header .tell-deep{padding:6px 10px;font-size:12px}
+  .tell-header .tell-home .lbl,.tell-header .tell-deep .lbl{display:none}
+  .tell-header .tell-deep{gap:0}
+
+  #filterbar{position:relative;z-index:30;padding:8px 14px;gap:10px;flex-wrap:nowrap;align-items:center}
+  #filterbar>.fgroup:first-child .flabel{display:none}
+  .filters-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;margin-left:auto;
+    font:600 13px Inter,system-ui,sans-serif;border-radius:6px;border:1px solid #484f58;background:transparent;color:#c9d1d9;cursor:pointer}
+  .filters-btn[aria-expanded="true"]{background:#21262d;border-color:#8b949e;color:#e6edf3}
+  .filters-btn .dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#1f6feb;color:#fff;font-size:11px;line-height:18px;text-align:center}
+  .filters-btn .dot:empty{display:none}
+  #filterMore{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:14px;
+    padding:12px 14px 14px;background:#161b22;border-bottom:1px solid #30363d;
+    box-shadow:0 12px 24px rgba(0,0,0,.55);max-height:calc(100svh - 160px);overflow:auto}
+  #filterMore.open{display:flex}
+  #filterMore .fgroup{width:100%}
+  .fsearch{min-width:0;max-width:none}
+  .btn-group{flex-wrap:wrap}
+  .yr-wrap{width:100%}
+  .yr-track{flex:1;width:auto}
+  .fscope{gap:10px}
+  .chk{font-size:13px}
+  .chk input{width:16px;height:16px}
+  .filters-done{align-self:flex-end;height:34px;padding:0 18px;border-radius:6px;border:none;background:#513773;color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+
+  #statbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:5px 14px;min-height:30px}
+  #statbar::-webkit-scrollbar{display:none}
+  #statbar .bar-right{flex-shrink:0}
+
+
+  #legend{left:8px;bottom:8px;max-width:calc(100% - 64px)}
+  .leg-grid{grid-template-columns:auto}
+
+  /* Profile: a full-height card that scrolls as a whole, head included, so
+     there is room to read; the ✕ stays at the top */
+  #org-pop{top:6px;left:6px;right:6px;bottom:6px;width:auto;max-width:none;display:block;overflow-y:auto;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #org-pop.floating{top:8svh;left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:12px 12px 0 0}
+  #org-pop .mp-body{overflow:visible}
+  #org-pop .mp-close{position:sticky;top:8px;display:block;margin:8px 8px -32px auto;
+    width:30px;height:30px;font-size:15px;background:#21262d;border:1px solid #30363d}
+  #canvas-wrap.pop-open .maplibregl-ctrl-bottom-right{right:0}
+  #canvas-wrap.pop-open .maplibregl-ctrl-group{display:none}
+
+  /* Tables: the bottom sheet */
+  #tables{position:fixed;left:0;right:0;bottom:0;z-index:50;height:88vh;height:88svh;display:flex;flex-direction:column;
+    border-radius:12px 12px 0 0;border-top:1px solid #30363d;box-shadow:0 -8px 24px rgba(0,0,0,.5);
+    transform:translateY(calc(100% - var(--peek)));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  #tables.open{transform:translateY(0)}
+  #tables.dragging{transition:none}
+  #sheet-grab{flex-shrink:0;touch-action:none;user-select:none;border-radius:12px 12px 0 0;background:#161b22}
+  #sheet-handle{display:flex;justify-content:center;align-items:center;height:18px;cursor:grab}
+  #sheet-handle span{width:40px;height:4px;border-radius:2px;background:#484f58}
+  #panel-tabs{border-top:none;padding:0 8px;gap:0}
+  .ptab{padding:0 10px}
+  .tab-actions button{padding:5px 8px}
+  .tab-actions .lbl{display:none}
+  .pane{flex:1;min-height:0}
+  .tbl-toolbar{padding:6px 12px}
+  .tbl-wrap{flex:1;min-height:0;max-height:none}
+  #orgSearchIn{width:100%}
+}
 </style>
 </head>
 <body>
@@ -335,7 +426,8 @@ svg#graph-svg{cursor:default}
     <img src="https://newtexeco.nl/wp-content/uploads/2023/12/logo_2x.png" alt="NewTexEco">
   </a>
   <h1 class="tell-page-title">Research funding network</h1>
-  <a class="tell-home" href="../"><span aria-hidden="true">←</span> Back to Home</a>
+  <a class="tell-home" href="../" aria-label="Back to Home"><span aria-hidden="true">←</span><span class="lbl">Back to Home</span></a>
+  <a class="tell-deep" href="../articles/" title="Search the articles of open-access textile journals" aria-label="Deep dive"><span class="lbl">Deep dive</span></a>
 </header>
 
 <!-- ═══ FILTER PANEL ═════════════════════════════════════════════════════ -->
@@ -344,10 +436,13 @@ svg#graph-svg{cursor:default}
     <span class="flabel">View</span>
     <div id="viewGroup" role="group" aria-label="View">
       <button class="view-btn active" data-view="network" title="Projects and partners as a network">Network</button>
-      <button class="view-btn" data-view="map" title="Dutch organisations on a map">Map</button>
+      <button class="view-btn" data-view="map" title="The organisations on a map">Map</button>
     </div>
   </div>
+  <button id="filtersBtn" class="filters-btn mobile-only" aria-expanded="false" aria-controls="filterMore">Filters <span class="dot" id="filtersDot"></span></button>
 
+  <!-- On phones these fold behind the Filters button; elsewhere they sit in the bar -->
+  <div id="filterMore">
   <div class="fgroup">
     <span class="flabel">Funding programme</span>
     <div class="btn-group" id="progGroup">
@@ -355,6 +450,7 @@ svg#graph-svg{cursor:default}
       <button class="tog-btn prog-erasmus active"  data-prog="erasmus" title="Erasmus+">Erasmus+</button>
       <button class="tog-btn prog-he active"       data-prog="he"      title="Horizon Europe">Horizon Europe</button>
       <button class="tog-btn prog-h2020 active"    data-prog="h2020"   title="Horizon 2020">H2020</button>
+      <button class="tog-btn prog-other active"    data-prog="other"   title="Other EU programmes of ECOSYSTEX member projects: Interreg, LIFE, Digital Europe, Single Market Programme, Creative Europe, I3">Other EU</button>
     </div>
   </div>
 
@@ -374,11 +470,14 @@ svg#graph-svg{cursor:default}
   <div class="fgroup">
     <span class="flabel">Projects</span>
     <div class="fscope">
-      <label class="chk" title="Only projects coordinated by a Dutch organisation: every NWO project, and EU projects with a Dutch coordinator. Untick to include EU projects where a Dutch organisation is a partner.">
+      <label class="chk" title="Only projects coordinated by a Dutch organisation: every NWO project, and EU projects with a Dutch coordinator">
         <input type="checkbox" id="nlLedToggle" checked style="accent-color:#fb923c"> Dutch-led only
       </label>
-      <label class="chk" title="Also show the European universities and research organisations these projects work with, in the network and on the map">
-        <input type="checkbox" id="euToggle" style="accent-color:#facc15"> European research partners
+      <label class="chk" title="Only the member projects of ECOSYSTEX, the European textile ecosystem network (ecosystex.eu)">
+        <input type="checkbox" id="ecoToggle" style="accent-color:#e3b341"> ECOSYSTEX only
+      </label>
+      <label class="chk" title="Also show the organisations outside the Netherlands, in the network, on the map and in the table. Untick for the Dutch organisations only.">
+        <input type="checkbox" id="abroadToggle" checked style="accent-color:#facc15"> Organisations abroad
       </label>
     </div>
   </div>
@@ -392,13 +491,15 @@ svg#graph-svg{cursor:default}
       <button id="searchClear" title="Clear the search and the keywords" aria-label="Clear the search and the keywords">✕</button>
     </div>
   </div>
+  <button class="filters-done mobile-only" id="filtersDone">Done</button>
+  </div><!-- /#filterMore -->
 </div>
 
 <!-- ═══ STATUS STRIP: counts ═════════════════════════════════════════════ -->
 <div id="statbar">
   <div class="stat s-count">Projects: <b id="s-matched">—</b></div>
+  <div class="stat s-count">Organisations: <b id="s-orgs">—</b></div>
   <div class="stat s-fund">Funding: <b id="s-fund">—</b> <span style="color:#8b949e;font-size:10px">of <b id="s-fund-total">—</b></span> (<b id="s-fund-pct" style="color:#d2a8ff">—</b>)</div>
-  <div class="stat">Excluded: <b id="s-excluded" style="color:#f85149">0</b></div>
   <div class="stat" id="s-pin-wrap" style="display:none;border-left:2px solid #3fb950;padding-left:7px">
     📌 <b id="s-pin-name" style="color:#e6edf3;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom"></b>
     <span style="color:#8b949e;font-size:10px">·</span>
@@ -418,13 +519,13 @@ svg#graph-svg{cursor:default}
   <svg id="graph-svg"></svg>
   <div id="map" class="map-only"></div>
   <svg id="map-svg" class="map-only"></svg>
-  <div id="map-info" class="map-only">Loading the map…</div>
   <aside id="org-pop" hidden aria-label="Profile"></aside>
   <details id="legend" open>
     <summary>Legend</summary>
     <div class="map-only">
       <div class="lr"><div class="ldot" style="background:#c2410c;border:1.5px solid #fb923c"></div><div class="ll">Dutch organisation, at its main seat</div></div>
-      <div class="lr"><div class="ldot" style="background:#ca8a04;border:1.5px solid #facc15"></div><div class="ll">European university or research organisation</div></div>
+      <div class="lr"><div class="ldot" style="background:#ca8a04;border:1.5px solid #facc15"></div><div class="ll">Organisation abroad, in its city</div></div>
+      <div class="lr"><div class="ldot" style="background:rgba(202,138,4,.5);border:1.5px dashed #facc15"></div><div class="ll">Organisation abroad, city unknown: in the middle of its country</div></div>
       <div class="lr"><div class="lline" style="background:#fb923c"></div><div class="ll">Shared projects of the organisation you click (thicker = more)</div></div>
       <div class="ll" style="font-size:9px;color:#484f58;margin-top:2px">Circle size = number of projects · organisations in one city are spread around it · click one to list its projects</div>
     </div>
@@ -434,10 +535,11 @@ svg#graph-svg{cursor:default}
         <div class="lr"><div class="ldot" style="background:#238636;border:1.5px solid #3fb950"></div><div class="ll">Erasmus+ project</div></div>
         <div class="lr"><div class="ldot" style="background:#1f6feb;border:1.5px solid #388bfd"></div><div class="ll">Horizon Europe project</div></div>
         <div class="lr"><div class="ldot" style="background:#0969da;border:1.5px solid #1f6feb"></div><div class="ll">Horizon 2020 project</div></div>
+        <div class="lr"><div class="ldot" style="background:#be185d;border:1.5px solid #f472b6"></div><div class="ll">Other EU programme (Interreg, LIFE, …)</div></div>
       </div>
       <div>
         <div class="lr"><div class="ldot" style="background:#c2410c;border:1.5px solid #fb923c"></div><div class="ll" style="color:#fb923c">🇳🇱 NL organisation</div></div>
-        <div class="lr"><div class="ldot" style="background:#facc15;border:1px solid #fbbf24"></div><div class="ll">European university or research organisation</div></div>
+        <div class="lr"><div class="ldot" style="background:#facc15;border:1px solid #fbbf24"></div><div class="ll">🌍 Organisation abroad</div></div>
         <div class="lr"><div class="lline" style="background:#e3b341"></div><div class="ll">PI / coordinator link</div></div>
         <div class="lr"><div class="lline" style="background:#3a4060"></div><div class="ll">Partner link</div></div>
       </div>
@@ -450,13 +552,17 @@ svg#graph-svg{cursor:default}
 
 <!-- ═══ TABLES ═══════════════════════════════════════════════════════════ -->
 <section id="tables">
+  <!-- On phones: drag this up or down, or tap the handle -->
+  <div id="sheet-grab">
+  <div id="sheet-handle" class="mobile-only" role="button" tabindex="0" aria-label="Show or hide the tables"><span></span></div>
   <div id="panel-tabs">
     <div class="ptab active" data-panel="proj">Projects <span class="cnt" id="proj-count">0</span></div>
     <div class="ptab" data-panel="orgs">Organisations <span class="cnt" id="nl-org-count">0</span></div>
     <div class="tab-actions">
-      <button id="downloadBtn">⬇ Download CSV</button>
-      <button id="resetExclBtn">Reset excluded</button>
+      <button id="downloadBtn">⬇ <span class="lbl">Download </span>CSV</button>
+      <button id="resetExclBtn">Reset<span class="lbl"> excluded</span></button>
     </div>
+  </div>
   </div>
 
   <!-- Projects -->
@@ -509,7 +615,7 @@ svg#graph-svg{cursor:default}
 <div id="tt"></div>
 <div id="loading">
   <div class="spinner"></div>
-  <h2>Loading NWO + EU project data…</h2>
+  <h2>Loading NWO, EU and ECOSYSTEX project data…</h2>
   <div id="load-s"></div>
 </div>
 
@@ -588,7 +694,6 @@ function textileKeywords(texts) {
 }
 
 const MAX_PROJ_GRAPH  = 600;
-const MAX_PARTNERS_PP = 6;
 const ORG_LABEL_MIN   = 3;   // minimum weighted project count to show org label in main view
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -752,8 +857,8 @@ function normaliseOrgName(raw) {
 // STATE
 // ══════════════════════════════════════════════════════════════════════════
 let allProjects  = [];
-let metaFunding  = { nwo:0, erasmus:0, he:0, h2020:0 };
-let activeProgs  = new Set(['nwo','erasmus','he','h2020']);
+let metaFunding  = { nwo:0, erasmus:0, he:0, h2020:0, other:0 };
+let activeProgs  = new Set(['nwo','erasmus','he','h2020','other']);
 let excludedIds  = new Set();     // project_ids manually excluded
 let searchTerm   = '';
 let highlightSet = new Set();
@@ -769,7 +874,9 @@ let pinnedNode   = null;
 let neighborMap  = new Map();
 let yearMin      = 2014;
 let yearMax      = 2026;
-let nlLedOnly    = true;          // only projects coordinated by a Dutch organisation
+let nlLedOnly    = true;          // only projects coordinated by a Dutch organisation (lighter to draw)
+let ecoOnly      = false;         // only ECOSYSTEX member projects
+let abroadOrgs   = true;          // organisations outside the Netherlands too (network, map, table)
 let projSort     = {key:'name', dir:1};
 let orgSort      = {key:'total', dir:-1};
 
@@ -787,21 +894,16 @@ function fmtEuro(v) {
   return `€${v.toFixed(0)}`;
 }
 
+// ECOSYSTEX projects outside Horizon and Erasmus+ (Interreg, LIFE, Digital
+// Europe, ...) are 'other'
+const ECO_PROGS={'horizon europe':'he','horizon 2020':'h2020','erasmus+':'erasmus'};
 function progKey(p) {
   if(p._src==='nwo') return 'nwo';
   const pg=(p.programme||'').toLowerCase();
+  if(p._src==='ecosystex') return ECO_PROGS[pg]||'other';
   if(p._src==='erasmus'||pg.includes('erasmus')) return 'erasmus';
   if(pg.includes('2020')||pg.includes('h2020'))  return 'h2020';
   return 'he';
-}
-
-function isNLProject(p) {
-  // NWO projects are inherently NL
-  if(p._src==='nwo') return true;
-  if(NL_CODES.has((p._pi_country||'').toUpperCase())) return true;
-  for(const m of(p.project_members||[]))
-    if(NL_CODES.has((m.country||'').toUpperCase())) return true;
-  return false;
 }
 
 // Led from the Netherlands: every NWO project, and EU projects whose
@@ -824,7 +926,7 @@ function computeDisplayName(p) {
     const t=(p.title||p.title_en||'').trim();
     return t.slice(0,55) || '(no title)';
   }
-  if(p._src==='cordis') {
+  if(p._src==='cordis' || p._src==='ecosystex') {
     const acr=(p.acronym||'').trim();
     if(acr) return acr;
   }
@@ -940,7 +1042,6 @@ async function loadData() {
       p._pi_institution=pi? (pi.organisation||'').split('||')[0].trim() :'';
       p.project_page_url=`https://www.nwo.nl/projecten/${p.project_id}`;
       p._progKey=progKey(p);
-      p._isNL=true;  // All NWO projects are NL
       p._nlLed=true;
       p._display_name=computeDisplayName(p);
       p._matched_terms=textileKeywords([p.title_en,p.summary_nl,p.summary_en]);
@@ -949,10 +1050,16 @@ async function loadData() {
     allProjects.push(...projects);
   } catch(e){ console.warn('Failed to load NWO:',e); }
 
-  // --- EU sources ---
+  // --- EU sources, and the ECOSYSTEX member projects ---
+  // data/ecosystex_projects.json has all ECOSYSTEX projects (db/mysql/
+  // import_ecosystex.py). The ones TELL has from its own data (`tell`) come
+  // from there and are marked as ECOSYSTEX projects; the others are textile
+  // projects as source 'ecosystex'.
+  const ecoLinks=new Set();
   for(const {file,src} of [
     {file:'data/erasmus_textile_projects.json',src:'erasmus'},
     {file:'data/cordis_textile_projects.json', src:'cordis'},
+    {file:'data/ecosystex_projects.json',      src:'ecosystex'},
   ]) {
     setS(`Loading ${file}…`);
     try {
@@ -967,25 +1074,23 @@ async function loadData() {
           p.ec_grant_num=parseFloat(raw)||0;
         }
         p._progKey=progKey(p);
-        p._isNL=isNLProject(p);
         p._nlLed=isNLLed(p);
         p._display_name=computeDisplayName(p);
         p._matched_terms=textileKeywords([p.title_en,p.objective,p.topics]);
         p._textile=textileIds.has(`${src}:${p.project_id}`);
+        p._ecosystex=src==='ecosystex';
+        if(p.tell) ecoLinks.add(p.tell);
       });
-      // Only keep EU projects with NL partner
-      allProjects.push(...projects.filter(p=>p._isNL));
+      // Every project, with or without a Dutch partner
+      allProjects.push(...projects);
     } catch(e){ console.warn(`Failed to load ${file}:`,e); }
   }
+  for(const p of allProjects) if(ecoLinks.has(`${p._src}:${p.project_id}`)) p._ecosystex=true;
 
   // Compute total funding per programme across ALL loaded projects
   for(const p of allProjects){
-    const f=p.ec_grant_num||0;
-    const pk=p._progKey;
-    if(pk==='nwo')        metaFunding.nwo    +=f;
-    else if(pk==='erasmus') metaFunding.erasmus+=f;
-    else if(pk==='he')      metaFunding.he     +=f;
-    else if(pk==='h2020')   metaFunding.h2020  +=f;
+    if(p._src==='ecosystex' && p.tell) continue;   // counted as TELL's own copy
+    metaFunding[p._progKey]=(metaFunding[p._progKey]||0)+(p.ec_grant_num||0);
   }
   // From here on only the textile projects; the totals above stay those of
   // everything loaded, so the funding share is a share of that.
@@ -1004,6 +1109,7 @@ function filteredProjects() {
     if(excludedIds.has(p.project_id)) return false;
     if(!activeProgs.has(p._progKey)) return false;
     if(nlLedOnly && !p._nlLed) return false;
+    if(ecoOnly && !p._ecosystex) return false;
     if(searchKw.length && !kwHits(p).length) return false;
     if(!projectActiveInRange(p, yearMin, yearMax)) return false;
     return true;
@@ -1063,7 +1169,6 @@ function updateStats(projects) {
   document.getElementById('s-fund').textContent     =fmtEuro(fund);
   document.getElementById('s-fund-total').textContent=fmtEuro(totalFund);
   document.getElementById('s-fund-pct').textContent =`${fundPct}%`;
-  document.getElementById('s-excluded').textContent =excludedIds.size.toString();
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1122,11 +1227,12 @@ function buildNLOrgs(projects) {
     for(const m of (p.project_members||[])){
       // For NWO: all orgs are NL. For EU: check country
       const isNLOrg = p._src==='nwo' || NL_CODES.has((m.country||'').toUpperCase());
-      if(!isNLOrg) continue;
+      if(!isNLOrg && !abroadOrgs) continue;
       const raw=(m.organisation||m.name||'').split('||')[0].trim();
       if(!raw) continue;
       const name=normaliseOrgName(raw);
-      if(!orgs.has(name)) orgs.set(name,{piCount:0,ptCount:0,progs:new Set(),pids:new Set(),totalFund:0});
+      if(!orgs.has(name)) orgs.set(name,{piCount:0,ptCount:0,progs:new Set(),pids:new Set(),totalFund:0,
+                                         isNL:isNLOrg, country:isNLOrg?'NL':(m.country||'')});
       const o=orgs.get(name);
       isCoord(m.role,p._src) ? o.piCount++ : o.ptCount++;
       o.progs.add(p._progKey);
@@ -1143,7 +1249,7 @@ function buildNLOrgs(projects) {
 // ══════════════════════════════════════════════════════════════════════════
 const ORG_SORT={
   name: ([n])=>n.toLowerCase(),
-  city: ([n])=>(orgCity(n)||'\uffff').toLowerCase(),   // unknown last
+  city: ([n,i])=>(orgWhere(n,i.country)||'\uffff').toLowerCase(),   // unknown last
   role: ([,i])=>(i.piCount>0?2:0)+(i.ptCount>0?1:0),
   total:([,i])=>i.piCount+i.ptCount,
   pi:   ([,i])=>i.piCount,
@@ -1158,6 +1264,7 @@ function renderNLOrgs(projects) {
   markSorted('orgTable', orgSort);
 
   document.getElementById('nl-org-count').textContent=sorted.length.toLocaleString();
+  document.getElementById('s-orgs').textContent=sorted.length.toLocaleString();
 
   const list=document.getElementById('orgs-list');
   list.innerHTML='';
@@ -1174,7 +1281,7 @@ function renderNLOrgs(projects) {
     if(selectedOrg===name) tr.className='selected';
     tr.innerHTML=`
       <td style="color:${isPI?'#e3b341':'#c9d1d9'}">${esc(name)}</td>
-      <td>${esc(orgCity(name)||'')}</td>
+      <td>${esc(orgWhere(name, info.country))}</td>
       <td><span class="role-indicator ${ri}">${rl}</span></td>
       <td class="num">${info.piCount+info.ptCount}</td>
       <td class="num">${info.piCount||''}</td>
@@ -1190,7 +1297,8 @@ function renderNLOrgs(projects) {
 // ══════════════════════════════════════════════════════════════════════════
 // PROJECT LIST PANEL
 // ══════════════════════════════════════════════════════════════════════════
-const PROG_SHORT={nwo:'NWO',erasmus:'E+',he:'HE',h2020:'H2020'};
+const PROG_SHORT={nwo:'NWO',erasmus:'E+',he:'HE',h2020:'H2020',other:'Other EU'};
+const ECO_BADGE='<span class="prog-badge eco" title="ECOSYSTEX member project">ECOSYSTEX</span>';
 const PROJ_SORT={
   name: p=>(p.title_en||p.title||p._display_name||'').toLowerCase(),
   prog: p=>p._progKey,
@@ -1336,7 +1444,7 @@ function updateProjList(projects) {
     tr.innerHTML=`
       <td><input type="checkbox" class="excl-cb" checked title="Untick to exclude this project"></td>
       <td class="pcell"><span class="ptitle">${titleHtml}</span>${url?`<a class="ext" href="${esc(url)}" target="_blank" rel="noopener" title="Open the project page">↗</a>`:''}${hitHtml}</td>
-      <td><span class="prog-badge ${pk}">${PROG_SHORT[pk]}</span></td>
+      <td><span class="prog-badge ${pk}" title="${esc(p.programme||'')}">${PROG_SHORT[pk]}</span>${p._ecosystex?' '+ECO_BADGE:''}</td>
       <td class="num">${yr||''}</td>
       <td class="num grant">${grant}</td>
       <td>${esc(piInst)}${piName?`<div class="sub">${esc(piName)}</div>`:''}</td>
@@ -1483,7 +1591,8 @@ function fitView(nodes){
   const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const ew=x1-x0||1,eh=y1-y0||1;
-  const sc=Math.min(0.86*W/ew,0.86*H/eh,5);
+  const fill=isMobile() ? 0.94 : 0.86;   // a phone has no width to spare for margins
+  const sc=Math.min(fill*W/ew,fill*H/eh,5);
   svg.transition().duration(700)
     .call(zoomBehavior.transform,d3.zoomIdentity
       .translate(W/2-sc*(x0+ew/2), H/2-sc*(y0+eh/2)).scale(sc));
@@ -1582,8 +1691,8 @@ function buildGraph(projects){
       const orgName=normaliseOrgName(raw);
       const oid=`org:${orgName}`;
       const orgIsNL= p._src==='nwo' || NL_CODES.has((country||'').toUpperCase());
-      // Abroad, only the European research partners, and only when ticked (as on the map)
-      if(!orgIsNL && !(euPartners && isEuPartner(orgName))) return null;
+      // Organisations abroad, unless unticked (as on the map)
+      if(!orgIsNL && !abroadOrgs) return null;
       if(!nm.has(oid)){
         const tf=orgFunding.get(orgName)||0;
         const on={id:oid,type:'org',label:orgName,isCoord:role==='coord',
@@ -1612,6 +1721,186 @@ function buildGraph(projects){
     }
   });
   return {nodes,links};
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// LAYOUT: each connected group on its own, the groups packed side by side
+// ══════════════════════════════════════════════════════════════════════════
+// Laid out as one, unconnected projects and organisations ended up among each
+// other, their links crossing. So each group of connected nodes is laid out
+// by itself, its size measured, and the groups packed as circles that don't
+// overlap (largest in the middle).
+//
+// Within a group, most nodes have one link: an NWO project with one
+// organisation, a partner in one project. Left to the forces they drift among
+// other stars and their spokes cross. So a node with one link is a leaf of the
+// node it links to (its hub), placed on a ring around it, in the gaps between
+// the hub's links to the rest of the group. Only the other nodes (the core)
+// are laid out by forces, each hub as a disc big enough for its ring of
+// leaves (its footprint), so stars keep apart and spokes stay inside their own.
+//
+// Everything is laid out before it is drawn (under half a second for the
+// largest group, ~380 core nodes) and then held at its spot (hx, hy).
+const GROUP_GAP=24;      // px between groups
+const LEAF_GAP=4;        // px between leaves on a ring
+const ARC_MARGIN=0.32;   // radians kept free either side of a link to the core
+const idOf=e=>typeof e==='object'?e.id:e;
+
+// The core's forces, scaled by footprint so big stars keep their distance
+const coreLinkForce=links=>d3.forceLink(links).id(d=>d.id)
+  .distance(d=>Math.max(d.source.type==='project'?60:45, d.source.foot+d.target.foot+14)).strength(0.3);
+const coreCharge=()=>d3.forceManyBody().strength(d=>-(40+1.3*d.foot)).distanceMax(500);
+const coreCollide=()=>d3.forceCollide(d=>d.hub ? (d.r||5)+1 : d.foot+3).iterations(2);
+
+// A force on some nodes only: d3 hands a force every node of the simulation
+function only(force, subset){
+  const f=alpha=>force(alpha);
+  f.initialize=(_, random)=>force.initialize(subset, random);
+  return f;
+}
+
+// Hubs, leaves and footprints of a group's nodes
+function starStructure(ns, links, byId){
+  const nb=new Map(ns.map(n=>[n,new Set()]));
+  for(const l of links){
+    const a=byId.get(idOf(l.source)), b=byId.get(idOf(l.target));
+    if(a===b) continue;
+    nb.get(a).add(b); nb.get(b).add(a);
+  }
+  ns.forEach(n=>{ n.hub=null; n.leaves=[]; });
+  for(const n of ns){
+    if(nb.get(n).size!==1) continue;
+    const [m]=nb.get(n);
+    // A pair: the project is the hub
+    if(nb.get(m).size===1 && (n.type==='project' && m.type!=='project' || n.type===m.type && n.id<m.id)) continue;
+    n.hub=m; m.leaves.push(n);
+  }
+  for(const n of ns){
+    n.coreNb=[...nb.get(n)].filter(m=>!m.hub);
+    n.leaves.sort((a,b)=>(a.type<b.type?-1:a.type>b.type?1:0) || (b.r||5)-(a.r||5));
+    const L=n.leaves;
+    if(!L.length){ n.foot=(n.r||5)+3; continue; }
+    // The ring has to fit in the arcs its links to the core leave free (see
+    // placeLeaves), so it is sized for them
+    const maxR=d3.max(L,l=>l.r||5), need=d3.sum(L,l=>2*(l.r||5)+LEAF_GAP);
+    const k=n.coreNb.length, roomed=2*Math.PI-k*2*ARC_MARGIN;
+    const free=Math.max(0.3, (roomed>=Math.PI/2 ? roomed : 2*Math.PI-k*0.12)/(2*Math.PI));
+    n.ringR=Math.max((n.r||5)+maxR+16, need/(free*2*Math.PI));
+    n.foot=n.ringR+maxR+3;
+  }
+  return {core:ns.filter(n=>!n.hub), hubs:ns.filter(n=>n.leaves.length),
+          coreLinks:links.filter(l=>!byId.get(idOf(l.source)).hub && !byId.get(idOf(l.target)).hub)};
+}
+
+// Each leaf's offset from its hub: spread evenly over the free arcs between
+// the hub's links to the core, each arc getting leaves by its length
+function placeLeaves(h){
+  const L=h.leaves;
+  const dirs=h.coreNb.map(m=>Math.atan2(m.y-h.y, m.x-h.x)).sort((a,b)=>a-b);
+  let arcs=[[-Math.PI/2, 2*Math.PI]];
+  if(dirs.length){
+    arcs=dirs.map((d,i)=>[d, (i+1<dirs.length ? dirs[i+1] : dirs[0]+2*Math.PI)-d]);
+    const room=d3.sum(arcs,([,len])=>Math.max(0,len-2*ARC_MARGIN));
+    const m=room>=Math.PI/2 ? ARC_MARGIN : 0.06;    // a crowded hub: smaller margins
+    arcs=arcs.map(([s,len])=>[s+m, Math.max(0,len-2*m)]);
+  }
+  const free=d3.sum(arcs,a=>a[1]) || 2*Math.PI;
+  if(!d3.sum(arcs,a=>a[1])) arcs=[[0,2*Math.PI]];
+  // Leaves per arc, by largest remainder
+  const exact=arcs.map(a=>L.length*a[1]/free), cnt=exact.map(Math.floor);
+  let left=L.length-d3.sum(cnt);
+  exact.map((e,i)=>[e-cnt[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(left>0){ cnt[i]++; left--; } });
+  const R=Math.max(h.ringR, d3.sum(L,l=>2*(l.r||5)+LEAF_GAP)/free);
+  let k=0;
+  arcs.forEach(([s,len],i)=>{
+    for(let j=0;j<cnt[i];j++){
+      const a=s+len*(j+0.5)/cnt[i], leaf=L[k++];
+      leaf.ox=R*Math.cos(a); leaf.oy=R*Math.sin(a);
+    }
+  });
+}
+
+// Keeps leaves on their hub's ring: they move with it, and the ring turns
+// away from the hub's links every few ticks. Added last, so it has the final say.
+function satelliteForce(hubs, leaves){
+  let tick=0;
+  const f=()=>{
+    if(tick++%8===0) hubs.forEach(placeLeaves);
+    for(const l of leaves){
+      if(l.fx!=null) continue;                     // being dragged
+      l.x=l.hub.x+l.ox; l.y=l.hub.y+l.oy; l.vx=l.hub.vx; l.vy=l.hub.vy;
+    }
+  };
+  f.initialize=()=>{};
+  return f;
+}
+
+// Lays out every group and packs them. Sets x/y and the home hx/hy, and
+// returns every hub and leaf, for the ring force while dragging.
+function layoutComponents(nodes, links, W, H){
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  // Links point at the nodes themselves from here on (the drawing reads them)
+  for(const l of links){ l.source=byId.get(idOf(l.source)); l.target=byId.get(idOf(l.target)); }
+  // Connected groups (union-find over the links)
+  const parent=new Map(nodes.map(n=>[n.id,n.id]));
+  const find=id=>{ while(parent.get(id)!==id){ parent.set(id,parent.get(parent.get(id))); id=parent.get(id); } return id; };
+  for(const l of links){
+    const a=find(idOf(l.source)), b=find(idOf(l.target));
+    if(a!==b) parent.set(a,b);
+  }
+  const groups=new Map();
+  for(const n of nodes){ const r=find(n.id); if(!groups.has(r)) groups.set(r,{nodes:[],links:[]}); groups.get(r).nodes.push(n); }
+  for(const l of links) groups.get(find(idOf(l.source))).links.push(l);
+
+  const circles=[], allHubs=[], allLeaves=[];
+  for(const grp of groups.values()){
+    const ns=grp.nodes;
+    const {core, hubs, coreLinks}=starStructure(ns, grp.links, byId);
+    allHubs.push(...hubs); allLeaves.push(...ns.filter(n=>n.hub));
+    // A compact spiral start for the core, around 0,0, biggest stars first
+    // (a start spread by footprint took the forces far longer to settle)
+    core.sort((a,b)=>b.foot-a.foot).forEach((n,i)=>{
+      const a=i*Math.PI*(3-Math.sqrt(5)), rad=48*Math.sqrt(i+0.5);
+      n.x=rad*Math.cos(a); n.y=rad*Math.sin(a); n.vx=0; n.vy=0;
+    });
+    if(core.length>1){
+      const sim=d3.forceSimulation(core)
+        .force('link',coreLinkForce(coreLinks))
+        .force('charge',coreCharge())
+        .force('collide',coreCollide())
+        .force('x',d3.forceX(0).strength(0.05))
+        .force('y',d3.forceY(0).strength(0.05))
+        .alphaDecay(0.03).stop();
+      for(let i=0;i<200;i++) sim.tick();
+    }
+    hubs.forEach(placeLeaves);
+    ns.forEach(n=>{ if(n.hub){ n.x=n.hub.x+n.ox; n.y=n.hub.y+n.oy; } });
+    const cx=d3.mean(core,n=>n.x), cy=d3.mean(core,n=>n.y);
+    let r=0;
+    for(const n of ns){ n.x-=cx; n.y-=cy; r=Math.max(r, Math.hypot(n.x,n.y)+(n.r||5)); }
+    circles.push({nodes:ns, r:r+GROUP_GAP/2});
+  }
+  circles.sort((a,b)=>b.r-a.r);
+  d3.packSiblings(circles);
+  // The pack is round. On a portrait screen (a phone) that leaves the top and
+  // bottom empty, so the groups are drawn into a tall oval instead: pulled to
+  // the middle harder sideways than up and down, kept apart by their circles.
+  if(H>W*1.2 && circles.length>1){
+    const ratio=W/H;
+    const sim=d3.forceSimulation(circles)
+      .force('x',d3.forceX(0).strength(0.15))
+      .force('y',d3.forceY(0).strength(0.15*ratio**3))
+      .force('collide',d3.forceCollide(c=>c.r).iterations(3))
+      .stop();
+    for(let i=0;i<300;i++) sim.tick();
+  }
+  for(const c of circles){
+    for(const n of c.nodes){
+      n.x+=W/2+c.x; n.y+=H/2+c.y;
+      n.hx=n.x; n.hy=n.y; n.vx=0; n.vy=0;
+    }
+  }
+  return {hubs:allHubs, leaves:allLeaves};
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1722,6 +2011,7 @@ function clearHoverHighlight(){
 // ══════════════════════════════════════════════════════════════════════════
 function render(){
   const projects=filteredProjects();
+  updateFiltersDot();
   applySearch(projects);
   updateStats(projects);
   updateProjList(projects);
@@ -1747,6 +2037,8 @@ function render(){
   if(!nodes.length) return;
 
   buildAdjacency(links);
+  const layout=layoutComponents(nodes, links, W, H);
+  fitView(nodes);
 
   const linkSel=g.append('g').selectAll('line').data(links).enter()
     .append('line')
@@ -1757,7 +2049,7 @@ function render(){
     .attr('r', d=> d.r || 5)
     .attr('class',d=>{
       if(d.type==='project'){
-        const nc=d.pk==='nwo'?'node-nwo':d.pk==='erasmus'?'node-erasmus':d.pk==='h2020'?'node-h2020':'node-he';
+        const nc=`node-${d.pk}`;
         return `node-proj ${nc}`;
       }
       return `node-org ${d.isNL?'node-org-nl':'node-org-other'}`;
@@ -1808,6 +2100,7 @@ function render(){
       if(pk==='nwo') return '#a78bfa';
       if(pk==='erasmus') return '#3fb950';
       if(pk==='h2020') return '#58a6ff';
+      if(pk==='other') return '#f472b6';
       return '#79c0ff';
     })
     .attr('text-anchor','middle')
@@ -1820,16 +2113,16 @@ function render(){
   applyGraphHighlight();
   syncNetworkPin();   // the graph was rebuilt: re-pin the selected organisation
 
+  // Everything is laid out already (layoutComponents) and held at its spot, so
+  // groups don't drift into each other. This only reacts to dragging: links
+  // pull the neighbours along, and leaves move with their hub.
   simulation=d3.forceSimulation(nodes)
-    .force('link',d3.forceLink(links).id(d=>d.id)
-      .distance(d=>d.source.type==='project'?60:45).strength(0.3))
-    .force('charge',d3.forceManyBody()
-      .strength(d=>d.type==='project'?-60:-40).distanceMax(350))
-    .force('collide',d3.forceCollide(d=>(d.r||5)+2))
-    .force('center',d3.forceCenter(W/2,H/2).strength(0.05))
-    .force('x',d3.forceX(W/2).strength(0.04))
-    .force('y',d3.forceY(H/2).strength(0.04))
-    .alphaDecay(0.022)
+    .force('link',coreLinkForce(links.filter(l=>!l.source.hub && !l.target.hub)))
+    .force('collide',only(coreCollide(), nodes.filter(n=>!n.hub)))   // a hub's footprint holds its own leaves
+    .force('x',d3.forceX(d=>d.hx).strength(0.12))
+    .force('y',d3.forceY(d=>d.hy).strength(0.12))
+    .force('satellites',satelliteForce(layout.hubs,layout.leaves))
+    .alpha(0.15).alphaDecay(0.05)
     .on('tick',()=>{
       linkSel.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y)
              .attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
@@ -1851,7 +2144,6 @@ function showTT(e,d){
     const members=p.project_members||[];
     const coord=members.find(m=>isCoord(m.role,p._src));
     const partners=members.filter(m=>!isCoord(m.role,p._src)).slice(0,4);
-    const nlParts=members.filter(m=> p._src==='nwo' || NL_CODES.has((m.country||'').toUpperCase()));
     const grant=p.ec_grant_num?fmtEuro(p.ec_grant_num):'';
     const kws=projKeywords(p);
     const pyr=projectYear(p);
@@ -1859,7 +2151,7 @@ function showTT(e,d){
     const fullTitle=(dn!==p.title_en&&p.title_en)?p.title_en.slice(0,110):'';
     const piName=getPIName(p);
     const piInst=getPIInstitution(p);
-    const srcLabel=p._src==='nwo'?'NWO/SIA':(p.programme||p._src);
+    const srcLabel=(p._src==='nwo'?'NWO/SIA':(p.programme||p._src))+(p._ecosystex?' · ECOSYSTEX':'');
     h=`<div class="tth">${esc(dn)}</div>
        ${fullTitle?`<div class="tts" style="font-style:italic;margin-bottom:2px">${esc(fullTitle)}</div>`:''}
        <div class="tts">${esc(srcLabel)} ${pyr?`· <b style="color:#e6edf3">${pyr}</b>`:''} ${grant?`· <span class="ttg">${grant}</span>`:''}</div>
@@ -1870,7 +2162,7 @@ function showTT(e,d){
        <div class="tts" style="margin-top:5px;color:#58a6ff">Click for the project profile</div>`;
   } else {
     h=`<div class="tth" style="color:${d.isNL?'#fb923c':'#fbbf24'}">${esc(d.label)}</div>
-       <div class="tts">${d.isNL?'🇳🇱 NL org':'🌍 Non-NL org'} · ${d.isCoord?'PI/Coordinator':'Partner'} · ${d.count} project${d.count!==1?'s':''}</div>
+       <div class="tts">${d.isNL?'🇳🇱 NL org':`🌍 ${esc(orgWhere(d.label,'')||'Non-NL org')}`} · ${d.isCoord?'PI/Coordinator':'Partner'} · ${d.count} project${d.count!==1?'s':''}</div>
        <div class="tts" style="color:#d2a8ff">${fmtEuro(d.totalFund||0)} funding share</div>
        <div class="tts" style="margin-top:5px;color:#58a6ff">Click for its profile: projects and keywords</div>`;
   }
@@ -1899,18 +2191,11 @@ const MAP_DROP_LAYERS=new Set(['transportation','transportation_name','aeroway',
 // Tiles get no more detailed than this zoom: without streets nothing is gained,
 // and zooming in further just enlarges them, without new downloads
 const MAP_TILE_MAXZOOM=7;
-// "European research partners": universities (HES) and research organisations
-// (REC) in these countries
-const EUROPE=new Set(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','EL','GR','HU','IE','IT',
-  'LV','LT','LU','MT','PL','PT','RO','SK','SI','ES','SE','NO','IS','LI','CH','UK','GB',
-  'RS','ME','MK','AL','BA','XK','UA','MD']);
-const RESEARCH_TYPES=new Set(['HES','REC']);
-let euPartners=false;   // also show them, in the network and on the map
-function isEuPartner(name){
-  const pl=orgPlaces.get(name);
-  return !!pl && EUROPE.has(pl.country) && RESEARCH_TYPES.has(pl.type);
-}
-let view='network', currentProjects=[];
+// Opening the map with organisations abroad: fit to those in this box (Europe
+// and around), so a few partners in the Americas or Asia don't zoom it out to
+// the whole world. They are on the map all the same.
+const EUROPE_BOX={lon:[-25,45], lat:[34,72]};
+let view='network', currentProjects=[], mapFitted=false;
 let orgLoc=null, orgLocRe=null;
 let mapObj=null, mapReady=false, mapLoading=null;
 let mapNodes=[], mapEdges=[], mapHover=null, mapLit=null;
@@ -1922,7 +2207,9 @@ async function loadOrgLocations(){
     const [r1,r2]=await Promise.all([fetch('data/nl_org_locations.json'), fetch('data/org_locations.json')]);
     if(!r1.ok||!r2.ok) throw new Error(`HTTP ${r1.status}/${r2.status}`);
     orgLoc=await r1.json();
-    orgLoc.cordis=(await r2.json()).organisations;
+    const eu=await r2.json();
+    orgLoc.cordis=eu.organisations;
+    orgLoc.countries=eu.countries||{};
     const alt=orgLoc.name_cities.map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
     orgLocRe=new RegExp(`(?:^|[^\\p{L}])(${alt})(?![\\p{L}])`,'iu');
   }catch(e){ console.warn('Failed to load organisation locations:',e); }
@@ -1937,11 +2224,14 @@ function nlSeat(name){
 }
 
 // Where every organisation in the data is, by the name the page shows:
-// {city, lat, lon, country, type, isNL}. Dutch ones by their main seat first,
-// then everyone by CORDIS (data/org_locations.json, by name and country).
+// {city, lat, lon, country, type, isNL, approx}. Dutch ones by their main seat
+// first, then everyone by CORDIS (data/org_locations.json, by name and
+// country). Organisations abroad that CORDIS doesn't know go in the middle of
+// their country (approx: true); Dutch ones without a seat stay off the map.
 const orgPlaces=new Map();
 function indexOrgPlaces(){
   if(!orgLoc) return;
+  const approx=new Map();
   for(const p of allProjects){
     for(const m of (p.project_members||[])){
       const raw=(m.organisation||m.name||'').split('||')[0].trim();
@@ -1958,20 +2248,30 @@ function indexOrgPlaces(){
       }
       const c=orgLoc.cordis[raw.toUpperCase().split(/\s+/).join(' ')+'|'+(isNL?'NL':country)];
       if(c) orgPlaces.set(name,{city:c[0], lat:c[1], lon:c[2], country:isNL?'NL':country, type:c[3], isNL});
+      else if(!isNL && orgLoc.countries[country] && !approx.has(name)) approx.set(name,country);
     }
+  }
+  // Last, so that a CORDIS address found under another spelling wins
+  for(const [name,country] of approx){
+    if(orgPlaces.has(name)) continue;
+    const [lat,lon]=orgLoc.countries[country];
+    orgPlaces.set(name,{city:'', lat, lon, country, type:'', isNL:false, approx:true});
   }
 }
 
-// City of an organisation (tables, panel)
-function orgCity(name){
+// Where an organisation is, for tables and panels: its city, with the country
+// for one abroad, or just the country
+function orgWhere(name, country){
   const pl=orgPlaces.get(name);
-  return pl ? pl.city : null;
+  if(pl && pl.city) return pl.isNL ? pl.city : `${pl.city}, ${pl.country}`;
+  if(pl) return pl.country;
+  return NL_CODES.has(String(country||'').toUpperCase()) ? '' : (country||'');
 }
 
-// One node per placed organisation: the Dutch ones, plus European universities
-// and research organisations when that is switched on. Edges join organisations
-// that share projects, only where a Dutch one is involved. The rest is counted
-// for the info box.
+// One node per placed organisation: the Dutch ones, and those abroad unless
+// that is switched off. Edges join organisations that share projects. The
+// rest is counted for the info box: Dutch ones without a known seat, and
+// (switched off, or without a known country) those abroad.
 function buildMapData(projects){
   const nodes=new Map(), edges=new Map(), unplaced=new Map(), abroad=new Set();
   for(const p of projects){
@@ -1983,7 +2283,7 @@ function buildMapData(projects){
       const isNL=p._src==='nwo' || NL_CODES.has((m.country||'').toUpperCase());
       const pl=orgPlaces.get(name);
       if(!isNL){
-        if(!(euPartners && isEuPartner(name))){ abroad.add(name); continue; }
+        if(!abroadOrgs || !pl){ abroad.add(name); continue; }
       } else if(!pl){
         if(!here.has(name)) unplaced.set(name,(unplaced.get(name)||0)+1);
         here.add(name);
@@ -1991,7 +2291,7 @@ function buildMapData(projects){
       }
       if(!nodes.has(name)){
         nodes.set(name,{name, city:pl.city, country:pl.country, isNL:pl.isNL||isNL, lat:pl.lat, lon:pl.lon,
-          group:`${pl.country}|${pl.city.toLowerCase()}`,
+          approx:!!pl.approx, group:`${pl.country}|${pl.city.toLowerCase()}`,
           pids:new Set(),pi:0,pt:0,fund:0,estimated:false,ox:0,oy:0,x:0,y:0});
       }
       const n=nodes.get(name);
@@ -2005,7 +2305,6 @@ function buildMapData(projects){
     const names=[...here].filter(n=>nodes.has(n)).sort();
     for(let i=0;i<names.length;i++) for(let j=i+1;j<names.length;j++){
       const a=nodes.get(names[i]), b=nodes.get(names[j]);
-      if(!a.isNL && !b.isNL) continue;   // Dutch perspective: no lines between two foreign partners
       const k=names[i]+'\u0000'+names[j];
       if(!edges.has(k)) edges.set(k,{a,b,pids:new Set()});
       edges.get(k).pids.add(p.project_id);
@@ -2027,11 +2326,24 @@ function buildMapData(projects){
 function layoutMap(){
   if(!mapReady) return;
   layoutZoom=mapObj.getZoom();
-  // Smaller circles when zoomed out (Europe), full size from about zoom 7.5
-  const f=Math.max(0.4, Math.min(1, (mapObj.getZoom()-3)/4.5));
+  // Smaller circles, closer together, when zoomed out (Europe), so the
+  // organisations of a country stay near it; full size from about zoom 7.5
+  const f=Math.max(0.22, Math.min(1, (mapObj.getZoom()-3)/4.5));
+  const gap=f<0.6 ? 0.4 : 1.5;
   for(const n of mapNodes) n.rr=n.r*f;
   mNodeG.selectAll('circle').attr('r',n=>n.rr);
-  const placed=[];
+  // Circles placed so far, in a grid of cells as wide as the biggest circle,
+  // so a spot is only checked against the circles near it (thousands of
+  // organisations with those abroad)
+  const cell=2*Math.max(1,d3.max(mapNodes,n=>n.rr)||1)+2, grid=new Map();
+  const cellOf=v=>Math.floor(v/cell);
+  const free=(x,y,r)=>{
+    const cx=cellOf(x), cy=cellOf(y);
+    for(let i=cx-1;i<=cx+1;i++) for(let j=cy-1;j<=cy+1;j++){
+      for(const q of grid.get(i+','+j)||[]) if(Math.hypot(q.x-x,q.y-y)<q.r+r+gap) return false;
+    }
+    return true;
+  };
   const groups=[...d3.group(mapNodes,n=>n.group).values()]
     .sort((a,b)=>d3.sum(b,n=>n.pids.size)-d3.sum(a,n=>n.pids.size));
   for(const grp of groups){
@@ -2039,9 +2351,13 @@ function layoutMap(){
     for(const n of grp){
       const c=mapObj.project([n.clon,n.clat]);
       for(let t=0;t<4000;t++){
-        const x=c.x+t*0.35*Math.cos(t*0.4), y=c.y+t*0.35*Math.sin(t*0.4);
-        if(placed.every(q=>Math.hypot(q.x-x,q.y-y)>=q.r+n.rr+1.5)){
-          n.ox=x-c.x; n.oy=y-c.y; placed.push({x,y,r:n.rr}); break;
+        const x=c.x+t*0.35*f*Math.cos(t*0.4), y=c.y+t*0.35*f*Math.sin(t*0.4);
+        if(free(x,y,n.rr)){
+          n.ox=x-c.x; n.oy=y-c.y;
+          const k=cellOf(x)+','+cellOf(y);
+          if(!grid.has(k)) grid.set(k,[]);
+          grid.get(k).push({x,y,r:n.rr});
+          break;
         }
       }
     }
@@ -2078,7 +2394,7 @@ function renderMap(projects){
   edges.sort((a,b)=>a.pids.size-b.pids.size);   // strongest drawn last, on top
   nodes.sort((a,b)=>b.r-a.r);                    // small circles on top of big ones
   mNodeG.selectAll('circle').data(nodes,n=>n.name).join('circle')
-    .attr('class',n=>n.isNL?'m-node':'m-node eu').attr('r',n=>n.r)
+    .attr('class',n=>n.isNL?'m-node':`m-node eu${n.approx?' approx':''}`).attr('r',n=>n.r)
     .on('mouseover',(e,n)=>{ mapHover=n; showMapTT(e,n); applyMapHighlight(); })
     .on('mousemove',moveTT)
     .on('mouseout',()=>{ mapHover=null; hideTT(); applyMapHighlight(); })
@@ -2086,17 +2402,19 @@ function renderMap(projects){
   mLabelG.selectAll('text').data(nodes,n=>n.name).join('text')
     .attr('class',n=>n.isNL?'m-label':'m-label eu')
     .text(n=>n.name.length>34?n.name.slice(0,32)+'…':n.name);
-  renderMapInfo(nodes,unplaced,abroad);
+  if(!mapFitted){ mapFitted=true; fitMapToNodes(); }   // first time: Europe with those abroad
   layoutMap();
   applyMapHighlight();
   renderPanel();   // filters changed: refresh the open panel
 }
 
-// Fit the map to what is on it: the Netherlands, or Europe with the partners
+// Fit the map to what is on it: the Netherlands, or Europe with those abroad
 function fitMapToNodes(){
   if(!mapReady) return;
-  if(!euPartners || !mapNodes.length){ mapObj.fitBounds(MAP_BOUNDS,{padding:20}); return; }
-  const lons=mapNodes.map(n=>n.clon), lats=mapNodes.map(n=>n.clat);
+  const near=mapNodes.filter(n=>n.clon>=EUROPE_BOX.lon[0] && n.clon<=EUROPE_BOX.lon[1]
+                              && n.clat>=EUROPE_BOX.lat[0] && n.clat<=EUROPE_BOX.lat[1]);
+  if(!abroadOrgs || !near.some(n=>!n.isNL)){ mapObj.fitBounds(MAP_BOUNDS,{padding:20}); return; }
+  const lons=near.map(n=>n.clon), lats=near.map(n=>n.clat);
   mapObj.fitBounds([[d3.min(lons),d3.min(lats)],[d3.max(lons),d3.max(lats)]],{padding:60, maxZoom:7});
 }
 
@@ -2163,7 +2481,8 @@ function showMapTT(e,n){
     .sort((a,b)=>b.pids.size-a.pids.size).slice(0,5)
     .map(x=>`${esc((x.a===n?x.b:x.a).name)} (${x.pids.size})`);
   ttEl.innerHTML=`<div class="tth" style="color:${n.isNL?'#fb923c':'#facc15'}">${esc(n.name)}</div>
-    <div class="tts">${esc(n.city)}${n.isNL?'':', '+esc(n.country)} · ${n.pids.size} project${n.pids.size!==1?'s':''}${n.pi?` · coordinator of ${n.pi}`:''}</div>
+    <div class="tts">${n.approx?`${esc(n.country)}: city unknown, placed in the middle of the country`
+      :`${esc(n.city)}${n.isNL?'':', '+esc(n.country)}`} · ${n.pids.size} project${n.pids.size!==1?'s':''}${n.pi?` · coordinator of ${n.pi}`:''}</div>
     <div class="tts" style="color:#d2a8ff">${n.estimated?'~':''}${fmtEuro(n.fund)} funding share</div>
     ${partners.length?`<div class="tts" style="margin-top:4px">Most projects shared with: ${partners.join(', ')}</div>`:''}
     <div class="tts" style="margin-top:5px;color:#58a6ff">Click for its projects and keywords</div>`;
@@ -2220,15 +2539,20 @@ function renderPanel(){
   el.innerHTML=selectedProj ? projPanelHtml(selectedProj) : orgPanelHtml(selectedOrg, d);
   el.hidden=false;
   el.querySelector('.mp-body').scrollTop=0;
+  el.scrollTop=0;                       // a phone scrolls the whole card
   placePanel();
 
-  // Keep the selection in view: pan if the panel would cover it
-  const free=wrap.clientWidth-el.offsetWidth-30;
+  // Keep the selection in view: pan if the panel would cover it. Not on a
+  // phone: there the card covers the whole canvas until it is closed.
   const node=view==='map' && selectedOrg && mapNodes.find(x=>x.name===selectedOrg);
-  if(node && node.x+node.rr>free) mapObj.panBy([node.x+node.rr-free+40,0]);
-  if(view==='network' && pinnedNode && !el.classList.contains('floating')){
-    const t=d3.zoomTransform(svg.node()), sx=t.applyX(pinnedNode.x);
-    if(sx>free) svg.transition().duration(400).call(zoomBehavior.translateBy,-(sx-free+60)/t.k,0);
+  const docked=!el.classList.contains('floating');
+  if(!isMobile()){
+    const free=wrap.clientWidth-el.offsetWidth-30;
+    if(node && node.x+node.rr>free) mapObj.panBy([node.x+node.rr-free+40,0]);
+    if(view==='network' && pinnedNode && docked){
+      const t=d3.zoomTransform(svg.node()), sx=t.applyX(pinnedNode.x);
+      if(sx>free) svg.transition().duration(400).call(zoomBehavior.translateBy,-(sx-free+60)/t.k,0);
+    }
   }
   el.querySelector('.mp-close').addEventListener('click',clearFocus);
   el.querySelectorAll('[data-org]').forEach(b=>b.addEventListener('click',()=>setOrgFocus(b.dataset.org)));
@@ -2242,14 +2566,14 @@ function renderPanel(){
 }
 
 function orgPanelHtml(name, d){
-  const place=orgCity(name) || d.country;
+  const place=orgWhere(name, d.country) || (NL_CODES.has(String(d.country).toUpperCase()) ? 'NL' : '');
   const kw=new Map();
   d.projs.forEach(p=>projKeywords(p).forEach(k=>kw.set(k,(kw.get(k)||0)+1)));
   const kws=[...kw].sort((a,b)=>(kwOn(b[0])-kwOn(a[0])) || b[1]-a[1]);
   const n=d.projs.length;
   return `
+    <button class="mp-close" title="Close (Esc)" aria-label="Close">✕</button>
     <div class="mp-head">
-      <button class="mp-close" title="Close (Esc)" aria-label="Close">✕</button>
       <div class="mp-name">${esc(name)}</div>
       <div class="mp-meta">${[esc(place), `${n} project${n!==1?'s':''}`,
         d.pi?`coordinator of ${d.pi}`:'', d.pt?`partner in ${d.pt}`:''].filter(Boolean).join(' · ')}</div>
@@ -2270,7 +2594,7 @@ function orgPanelHtml(name, d){
         </div>`;
       }).join('')}
       ${d.partners.length?`<div class="mp-sec">Most projects shared with</div>
-        ${d.partners.map(o=>`<button class="mp-partner" data-org="${esc(o.name)}">${esc(o.name)} <span>· ${o.count} project${o.count!==1?'s':''}${(orgCity(o.name)||o.country)?', '+esc(orgCity(o.name)||o.country):''}</span></button>`).join('')}`:''}
+        ${d.partners.map(o=>`<button class="mp-partner" data-org="${esc(o.name)}">${esc(o.name)} <span>· ${o.count} project${o.count!==1?'s':''}${orgWhere(o.name,o.country)?', '+esc(orgWhere(o.name,o.country)):''}</span></button>`).join('')}`:''}
     </div>`;
 }
 
@@ -2309,9 +2633,10 @@ function projPanelHtml(p){
   const piName=getPIName(p);
   const stat=(label,value,cls='')=>`<div class="mp-stat"><span>${label}</span><b class="${cls}">${value||'—'}</b></div>`;
   return `
+    <button class="mp-close" title="Close (Esc)" aria-label="Close">✕</button>
     <div class="mp-head">
-      <button class="mp-close" title="Close (Esc)" aria-label="Close">✕</button>
-      <div class="mp-kicker"><span class="prog-badge ${p._progKey}">${PROG_SHORT[p._progKey]}</span>${esc(p.funding_scheme||'')}${status?` · ${esc(status)}`:''}</div>
+      <div class="mp-kicker"><span class="prog-badge ${p._progKey}">${PROG_SHORT[p._progKey]}</span>${p._ecosystex?ECO_BADGE:''}${esc(p.funding_scheme||'')}${status?` · ${esc(status)}`:''}</div>
+      ${p._src==='ecosystex'?`<div class="mp-meta">ECOSYSTEX member project${p.category?` · ${esc(p.category)}`:''} · partners from ${p.members_source==='cordis'?'CORDIS':'the ECOSYSTEX list'}</div>`:''}
       <div class="mp-name proj">${esc(name)}</div>
       ${acr && full?`<div class="mp-full">${esc(full)}</div>`:''}
       ${url?`<a class="mp-open" href="${esc(url)}" target="_blank" rel="noopener">Open the project page ↗</a>`:''}
@@ -2330,7 +2655,7 @@ function projPanelHtml(p){
       ${topics?`<div class="mp-sec">Topics</div><div class="mp-pkw">${esc(topics)}</div>`:''}
       ${orgs.length?`<div class="mp-sec">Organisations${piName?` · lead: ${esc(piName)}`:''}</div>
         ${orgs.map(o=>{
-          const where=orgCity(o.name) || (o.isNL?'NL':o.country);
+          const where=orgWhere(o.name, o.country) || (o.isNL?'NL':'');
           const ppl=o.people.length>5 ? [...o.people.slice(0,5), `+${o.people.length-5} more`] : o.people;
           return `<div class="mp-org"><div style="flex:1;min-width:0">
               <button class="mp-partner${o.isNL?' nl':''}" data-org="${esc(o.name)}" title="Open the organisation's profile">${esc(o.name)}</button>
@@ -2344,23 +2669,16 @@ function projPanelHtml(p){
 // The panel sits in the network or map, but floats at the side of the window
 // when they are mostly scrolled out of view, e.g. after a click in a table
 function placePanel(){
+  // Phones: the page doesn't scroll; the panel floats while the tables are up
+  if(isMobile()){
+    document.getElementById('org-pop').classList.toggle('floating', sheetIsOpen());
+    return;
+  }
   const r=document.getElementById('canvas-wrap').getBoundingClientRect();
   const seen=Math.min(r.bottom,window.innerHeight)-Math.max(r.top,0);
   document.getElementById('org-pop').classList.toggle('floating', seen < r.height*0.5);
 }
 window.addEventListener('scroll',placePanel,{passive:true});
-
-function renderMapInfo(nodes,unplaced,abroad){
-  const miss=[...unplaced].sort((a,b)=>b[1]-a[1]);
-  const nl=nodes.filter(n=>n.isNL).length, eu=nodes.length-nl;
-  document.getElementById('map-info').innerHTML=
-    `<b>${nl}</b> Dutch organisations${euPartners?` · <b>${eu}</b> European research partners`:''} on the map
-    ${miss.length?`<details><summary>${miss.length} Dutch without a known location</summary>
-      <div class="mi-list">${miss.map(([n,c])=>`${esc(n)} <span>(${c})</span>`).join('<br>')}</div></details>`:''}
-    ${abroad.size?`<div>${abroad.size} ${euPartners?'other ':''}partners abroad${euPartners
-      ?' (companies, outside Europe or unknown location): see the network'
-      :': tick “European research partners” to add universities and research organisations'}</div>`:''}`;
-}
 
 // The base map's style, without roads, railways, ferry routes, airports and buildings
 async function mapStyle(){
@@ -2432,7 +2750,7 @@ function setView(v){
   if(v==='map'){
     loadMapLibre()
       .then(()=>{ mapObj.resize(); render(); })
-      .catch(e=>{ mapLoading=null; document.getElementById('map-info').textContent='The map could not be loaded ('+e.message+').'; });
+      .catch(e=>{ mapLoading=null; document.getElementById('map').innerHTML=`<div id="map-error">The map could not be loaded (${esc(e.message)}).</div>`; });
   }
   render();
 }
@@ -2447,11 +2765,10 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
 document.getElementById('downloadBtn').addEventListener('click',()=>{
   const projs=filteredProjects();
   const cols=['project_id','title_en','_src','programme','funding_scheme','start_date','end_date',
-              '_pi_name','_pi_institution','ec_grant','status','project_page_url','_matched_terms'];
+              '_pi_name','_pi_institution','ec_grant','status','project_page_url','_matched_terms','ecosystex'];
   const rows=[cols.join(',')];
-  projs.forEach(p=>rows.push(
-    cols.map(c=>`"${(c==='_matched_terms'?(p[c]||[]).join('|'):String(p[c]||'')).replace(/"/g,'""')}"`).join(',')
-  ));
+  const val=(p,c)=>c==='_matched_terms' ? (p[c]||[]).join('|') : c==='ecosystex' ? (p._ecosystex?'yes':'') : String(p[c]??'');
+  projs.forEach(p=>rows.push(cols.map(c=>`"${val(p,c).replace(/"/g,'""')}"`).join(',')));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
   a.download=`nl_textile_funding_${new Date().toISOString().slice(0,10)}.csv`;
@@ -2468,7 +2785,10 @@ document.getElementById('resetExclBtn').addEventListener('click',()=>{
 // ══════════════════════════════════════════════════════════════════════════
 // PANEL TABS
 // ══════════════════════════════════════════════════════════════════════════
-document.querySelectorAll('.ptab').forEach(tab=>tab.addEventListener('click',()=>{
+document.querySelectorAll('.ptab').forEach(tab=>tab.addEventListener('click',e=>{
+  // On a phone, tapping a tab also raises the tables (not when the search
+  // switches tabs by itself)
+  if(e.isTrusted && isMobile()) setSheet(true);
   document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
   tab.classList.add('active');
   if(activePanel!==tab.dataset.panel) track('tab_change',{panel:tab.dataset.panel});
@@ -2492,6 +2812,97 @@ wireSort('projTable', ()=>projSort, updateProjList);
 wireSort('orgTable',  ()=>orgSort,  renderNLOrgs);
 
 // ══════════════════════════════════════════════════════════════════════════
+// PHONES: filters behind a button, the
+// tables as a bottom sheet (the layout itself is in the CSS, max-width:768px)
+// ══════════════════════════════════════════════════════════════════════════
+function isMobile(){ return window.matchMedia('(max-width:768px)').matches; }
+
+// Filters: the button opens the panel over the canvas; Done, the button again
+// or a touch on the canvas closes it. The dot counts what differs from the
+// page's defaults, so a filter still applies visibly while the panel is shut.
+const filterMoreEl=document.getElementById('filterMore');
+const filtersBtnEl=document.getElementById('filtersBtn');
+function setFiltersOpen(open){
+  filterMoreEl.classList.toggle('open',open);
+  filtersBtnEl.setAttribute('aria-expanded',open);
+}
+filtersBtnEl.addEventListener('click',()=>setFiltersOpen(!filterMoreEl.classList.contains('open')));
+document.getElementById('filtersDone').addEventListener('click',()=>setFiltersOpen(false));
+document.getElementById('canvas-wrap').addEventListener('pointerdown',()=>setFiltersOpen(false));
+function updateFiltersDot(){
+  let n=document.querySelectorAll('#progGroup .tog-btn:not(.active)').length ? 1 : 0;
+  const yr=['yrFrom','yrTo'].map(id=>document.getElementById(id));
+  if(yr.some(el=>el.value!==el.defaultValue)) n++;
+  document.querySelectorAll('#filterMore input[type=checkbox]').forEach(el=>{ if(el.checked!==el.defaultChecked) n++; });
+  n+=searchKw.length + (searchTerm?1:0);
+  document.getElementById('filtersDot').textContent=n||'';
+}
+
+
+// Tables: a sheet that stays down, showing its tabs, until dragged up or its
+// handle or a tab is tapped. Dragged, it follows the finger and settles open
+// or shut by where it is let go and how fast it was moving.
+const sheetEl=document.getElementById('tables');
+const grabEl=document.getElementById('sheet-grab');
+function sheetIsOpen(){ return isMobile() && sheetEl.classList.contains('open'); }
+function setSheet(open){
+  sheetEl.classList.toggle('open',open);
+  if(open) setFiltersOpen(false);
+  if(!document.getElementById('org-pop').hidden) placePanel();
+}
+let sheetDrag=null, sheetNoClick=false;
+grabEl.addEventListener('pointerdown',e=>{
+  if(!isMobile() || e.button>0 || e.target.closest('button,input')) return;
+  sheetNoClick=false;
+  sheetDrag={y0:e.clientY, id:e.pointerId, open:sheetEl.classList.contains('open'),
+             shut:sheetEl.offsetHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--peek'))||62),
+             moved:false, y:0, v:0, last:e.clientY, t:e.timeStamp};
+});
+grabEl.addEventListener('pointermove',e=>{
+  const d=sheetDrag;
+  if(!d) return;
+  const dy=e.clientY-d.y0;
+  if(!d.moved){
+    if(Math.abs(dy)<6) return;
+    d.moved=true;
+    grabEl.setPointerCapture(d.id);
+    sheetEl.classList.add('dragging');
+    setFiltersOpen(false);
+  }
+  d.y=Math.max(0,Math.min(d.shut,(d.open?0:d.shut)+dy));
+  sheetEl.style.transform=`translateY(${d.y}px)`;
+  if(e.timeStamp>d.t){ d.v=(e.clientY-d.last)/(e.timeStamp-d.t); d.last=e.clientY; d.t=e.timeStamp; }
+});
+function endSheetDrag(){
+  const d=sheetDrag;
+  sheetDrag=null;
+  if(!d || !d.moved) return;
+  sheetEl.classList.remove('dragging');
+  sheetEl.style.transform='';
+  // A flick decides; otherwise the half-way point
+  setSheet(d.v<-0.3 ? true : d.v>0.3 ? false : d.y<d.shut/2);
+  sheetNoClick=true;   // the click that ends a drag is not a tap on a tab
+}
+grabEl.addEventListener('pointerup',endSheetDrag);
+grabEl.addEventListener('pointercancel',endSheetDrag);
+grabEl.addEventListener('click',e=>{
+  if(sheetNoClick){ sheetNoClick=false; e.stopPropagation(); e.preventDefault(); }
+},true);
+const handleEl=document.getElementById('sheet-handle');
+handleEl.addEventListener('click',()=>setSheet(!sheetEl.classList.contains('open')));
+handleEl.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); handleEl.click(); }
+});
+
+// Phone or not can change (rotating a tablet, resizing a window)
+window.matchMedia('(max-width:768px)').addEventListener('change',()=>{
+  setFiltersOpen(false);
+  if(!document.getElementById('org-pop').hidden) placePanel();
+});
+// The legend starts folded on a phone; it is one tap away
+if(isMobile()) document.getElementById('legend').open=false;
+
+// ══════════════════════════════════════════════════════════════════════════
 // CONTROLS
 // ══════════════════════════════════════════════════════════════════════════
 document.querySelectorAll('[data-prog]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -2501,12 +2912,19 @@ document.querySelectorAll('[data-prog]').forEach(btn=>btn.addEventListener('clic
   render();
 }));
 
-// European research partners, in the network and on the map
-document.getElementById('euToggle').addEventListener('change',e=>{
-  euPartners=e.target.checked;
-  track('option_toggle',{option:'eu_partners', on:euPartners});
+// Organisations abroad, in the network, on the map and in the table
+document.getElementById('abroadToggle').addEventListener('change',e=>{
+  abroadOrgs=e.target.checked;
+  track('option_toggle',{option:'orgs_abroad', on:abroadOrgs});
   render();
   if(view==='map') fitMapToNodes();
+});
+
+// ECOSYSTEX member projects only
+document.getElementById('ecoToggle').addEventListener('change',e=>{
+  ecoOnly=e.target.checked;
+  track('option_toggle',{option:'ecosystex_only', on:ecoOnly});
+  render();
 });
 
 // Dutch-led only
@@ -2531,6 +2949,7 @@ function runSearch(){
   clearTimeout(searchTimer);
   searchTerm=sbEl.value.trim();
   scEl.classList.toggle('visible',!!(searchTerm||searchKw.length));
+  updateFiltersDot();
   // The results are in the project table
   if(searchTerm && activePanel!=='proj') document.querySelector('.ptab[data-panel="proj"]').click();
   applySearch(currentProjects);
@@ -2641,7 +3060,14 @@ document.getElementById('orgSearchIn').addEventListener('input',e=>{
   renderNLOrgs(filteredProjects());
 });
 
-window.addEventListener('resize',()=>{ if(simulation) fitView(simulation.nodes()); });
+// Refit when the width changes. A phone's address bar showing or hiding only
+// changes the height, and refitting then would undo the visitor's zoom.
+let fitWidth=window.innerWidth;
+window.addEventListener('resize',()=>{
+  if(isMobile() && window.innerWidth===fitWidth) return;
+  fitWidth=window.innerWidth;
+  if(simulation) fitView(simulation.nodes());
+});
 
 // ══════════════════════════════════════════════════════════════════════════
 // BOOT

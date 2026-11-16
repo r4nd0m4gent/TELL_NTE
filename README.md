@@ -15,6 +15,7 @@ Live site: <https://tell.newtexeco.nl>
 | `/` | Landing page. Introduces TELL and links to the two perspectives. |
 | `/dashboard/` | **Business specialization**: dashboard of Dutch textile businesses. |
 | `/network/` | **Research network**: research-funding network across the Netherlands and the EU. |
+| `/articles/` | **Deep dive**: search the articles of open-access textile journals. Reached by the "Deep dive" button in the page header. |
 | `/contribute/` | Contribution form for feedback and suggested edits or additions. |
 
 ### Business specialization dashboard (`/dashboard/`)
@@ -25,8 +26,10 @@ Live site: <https://tell.newtexeco.nl>
   and founding year (legends are clickable). KPI tiles show active businesses,
   registered websites and public website contacts.
 - **Keywords**: each company has a merged list of curated tags and terms
-  collected from its public website. Keywords are searchable one at a time, and
-  a keyword cloud at the bottom of the page follows the filters.
+  collected from its public website. Word forms are folded into one neutral
+  form ('recycled', 'recycling' → 'recycle'; 'shoes' → 'shoe'; see
+  `keyword_forms.py`). Keywords are searchable one at a time, and a keyword
+  cloud at the bottom of the page follows the filters.
 - **Company profiles**: click a company name to open its profile.
 - **Table and export**: server-side company table. The filtered data and
   e-mail contacts can be exported.
@@ -38,28 +41,72 @@ Live site: <https://tell.newtexeco.nl>
 
 A static page built on project data from **NWO, Erasmus+, Horizon Europe and
 Horizon 2020**, limited to textile projects (whole-word keyword matching and a
-relevance score).
+relevance score), plus the **ECOSYSTEX member projects** (ecosystex.eu), also
+those without a Dutch partner or from other EU programmes (Interreg, LIFE,
+Digital Europe, …).
 
-- **Network view and map view**. Dutch organisations are placed at their main
-  seat and European research partners appear under their short names. Clicking
-  an organisation shows the lines to its shared projects.
-- **Filters**: programme, years active, Dutch-led only, and whether to include
-  European partners. The search box ranks the matching projects and highlights
-  them, and pressing Enter turns a search term into a keyword filter.
+- **Network view and map view**, with every organisation, in the Netherlands
+  and abroad. Dutch organisations are placed at their main seat, those abroad at
+  their CORDIS address, or in the middle of their country when only that is
+  known. Clicking an organisation shows the lines to its shared projects.
+- **Filters**: programme, years active, Dutch-led only, ECOSYSTEX only, and
+  whether to include the organisations abroad. The search box ranks the
+  matching projects and highlights them, and pressing Enter turns a search term
+  into a keyword filter.
 - **Project and organisation profiles**, sortable tables, CSV download, and
   the option to exclude projects that were matched by mistake.
 
+### Journal articles (`/articles/`)
+
+A static page that searches about 5,900 open-access articles from Textiles,
+Fibers, Sustainability (textile articles only), Fashion and Textiles and the
+Journal of Engineered Fibers and Fabrics, collected from OpenAlex by
+`new_tell_scraper/fetch_textile_oa.py`. It is stored in the `journal_articles`
+table by `db/mysql/import_articles.py --apply`, which also writes the page's data.
+
+It also searches the public reports of the ECOSYSTEX member projects, collected
+from CORDIS by `db/mysql/import_project_reports.py --apply` into the
+`project_reports` table and the page's `data/project_reports.json`. That covers
+the Horizon Europe and Horizon 2020 projects (CORDIS does not hold the other
+programmes): the full text of their periodic and final report summaries, and
+their public report deliverables by title, with a link to the document. On the
+page they are one more source, "ECOSYSTEX project reports" (`source:ecosystex`).
+
+- **Search like Google Scholar**: results ranked by relevance (title first,
+  then authors, keywords and abstract), with the matching words highlighted.
+  Supports `"phrases"`, `OR`, `-word`, `author:`, `intitle:`, `allintitle:` and
+  `source:` (journal), an advanced-search form, and keyword suggestions.
+- **Filters**: date (presets or a custom range), sort by relevance or date,
+  sources (journals and project reports, with counts), and open-access copy only.
+- **Per article**: PDF/HTML link, citations in APA, MLA, Chicago, Harvard and
+  Vancouver plus BibTeX/RIS download, related articles, the full abstract, and
+  a personal library saved in the browser.
+- Searches are in the URL, so they can be shared and the back button works.
+- **Summarize these results**: Claude Haiku writes an overview of the whole
+  result set (up to 1,000 results), citing them by number; a click on a number
+  goes to that result. It reads the abstracts and report texts of the top 50,
+  the titles of the rest, and exact counts by year, source and keyword. The
+  page posts the result IDs to `/dashboard/summarize`
+  ([article_summary.py](article_summary.py)), which reads the texts from
+  `journal_articles` and `project_reports` and streams the summary back. It
+  needs `ANTHROPIC_API_KEY` in the environment or in `db/mysql/.env`; without
+  one the page says the summary is not available. Each visitor gets 8
+  summaries an hour, each worker writes at most 200 a day, and a repeated
+  search is answered from a cache. These limits are per process, so also set a
+  spend limit in the Anthropic Console.
+
 ### Usage tracking
 
-The dashboard and the funding network both log anonymous usage events (session
-starts, clicks, filter changes). A visitor who moves between the two pages stays
-one session. Events are labelled by source, so test and development traffic can
+The dashboard, the funding network and the articles page log anonymous usage
+events (session starts, searches, clicks, filter changes). A visitor who moves
+between the pages stays one session. Events are labelled by source, so test and development traffic can
 be told apart from real visitors.
 
 ## Repository layout
 
 ```
-textile_companies_NL.py     Dashboard (Dash app); also serves the tracking endpoint
+textile_companies_NL.py     Dashboard (Dash app); also serves the tracking and summary endpoints
+article_summary.py          "Summarize these results" for the articles page (Claude Haiku)
 contribution_form.py        Contribution form (Dash app)
 wsgi.py                     Mounts both apps for Gunicorn (form at /contribute)
 classification.py           Custom-classification feature of the dashboard
@@ -67,9 +114,11 @@ semantic_classifier.py      Sentence-embedding classifier
 build_embeddings.py         Precomputes company embeddings so classification runs take seconds
 build_network_locations.py  Places funding-network organisations on the map (CORDIS + GeoNames)
 assets/                     Dashboard CSS/JS
-site/                       Static pages served by Nginx: landing page, network/ and its data
+site/                       Static pages served by Nginx: landing page, network/ and
+                            articles/, each with its data
 db/                         Data-preparation and maintenance scripts (keywords, classes,
-                            tiers, categories, funding import, city names, tracking)
+                            tiers, categories, funding, ECOSYSTEX and article imports,
+                            city names, tracking)
 deploy/                     Server setup: Nginx, systemd units, Gunicorn, deploy scripts
 ```
 

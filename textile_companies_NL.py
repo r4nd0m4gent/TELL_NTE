@@ -15,6 +15,8 @@ import plotly.io as pio
 import pandas as pd
 import pgeocode
 import classification
+import article_summary
+import keyword_forms
 
 # ── Colors ────────────────────────────────────────────────────────────────────
 nte_violet   = '#513773'
@@ -25,12 +27,9 @@ INK        = '#2c2c2c'   # primary text
 MUTED      = '#6b6b76'   # labels, axis ticks
 GRID       = '#eeecf2'   # gridlines, row dividers
 
-# Brand ramps for the donut charts (dark → light). Plotly picks black or white
+# Brand ramp for the donut charts (dark → light). Plotly picks black or white
 # slice text automatically, so light shades stay readable.
 VIOLET_RAMP = ['#513773', '#7a5a9e', '#a58cc4', '#cbbbe0', '#e7dff0', '#f3eff8']
-BLUE_RAMP   = ['#2f3c70', '#54639E', '#8390c0', '#b3bcdc', '#dde1f0', '#eef0f7']
-MIXED_RAMP  = ['#54639E', '#513773', '#8390c0', '#a58cc4', '#b3bcdc', '#cbbbe0',
-               '#dde1f0', '#e7dff0']
 
 # The legend is laid out in two fixed columns (see entrywidth below), so its
 # height no longer depends on how wide the card happens to be: six entries are
@@ -558,6 +557,13 @@ def split_tags(value):
 # Split every company's keywords once at load: the filter, the dropdown and the
 # table all work on the list, and re-splitting ~11k strings per callback adds up.
 data['tag_list'] = data['tags'].map(split_tags)
+# One form per keyword: 'recycled' and 'recycling' are shown, filtered and
+# counted as 'recycle' (keyword_forms.py). The tags string is rebuilt from the
+# folded list so the Excel export says the same as the table.
+KEYWORD_FORMS = keyword_forms.neutral_forms(
+    Counter(t for tags in data['tag_list'] for t in tags))
+data['tag_list'] = data['tag_list'].map(lambda tags: keyword_forms.apply(tags, KEYWORD_FORMS))
+data['tags'] = data['tag_list'].map(', '.join)
 
 # The merged keyword vocabulary runs to tens of thousands of terms, too many to
 # ship to the browser as dropdown options. The dropdown instead asks the server
@@ -863,6 +869,8 @@ app.layout = html.Div([
         html.Div('Business activity and specializations', className='tell-page-title'),
         html.A([html.Span('←', **{'aria-hidden': 'true'}), ' Back to Home'],
                href='../', className='tell-home'),
+        html.A('Deep dive', href='../articles/', className='tell-deep',
+               title='Search the articles of open-access textile journals'),
     ], className='tell-header'),
 
     # ── The dashboard ─────────────────────────────────────────────────────────
@@ -1060,7 +1068,9 @@ def filter_data(regions, companies, keywords=None, cities=None, consortiums=None
         # Match whole keywords, not substrings: 'wear' used to also pull in
         # 'workwear' and 'swimwear', and a keyword containing a regex character
         # used to raise. A company matches when it has any selected keyword.
-        wanted   = {str(k).strip().lower() for k in keywords}
+        # A keyword from an older link or export may be a form that is now
+        # folded ('recycling'); it matches as its neutral form.
+        wanted   = {KEYWORD_FORMS.get(k, k) for k in (str(k).strip().lower() for k in keywords)}
         filtered = filtered[filtered['tag_list'].map(
             lambda tags: not wanted.isdisjoint(tags))]
     if consortiums and 'id' in filtered.columns:
@@ -1599,6 +1609,24 @@ TRACK_EVENTS = {
         'org_search',        # the organisation table's search (after a pause)
         'download',          # CSV download
     },
+    # Journal articles (site/articles/index.html)
+    'articles': {
+        'session_start',     # page loaded (with the query it opened on, if any)
+        'search',            # a search run: query, result count, filters
+        'example',           # an example search on the start page
+        'suggestion_pick',   # a suggested keyword picked while typing
+        'advanced_search',   # the advanced search form
+        'filter_change',     # date, sort, journal, open-access, library
+        'page_change',       # another page of results
+        'result_open',       # title, PDF/HTML or DOI link clicked
+        'abstract_open',     # an abstract unfolded
+        'related',           # "Related articles"
+        'cite',              # the citation dialog opened
+        'cite_download',     # BibTeX / RIS downloaded
+        'save',              # saved to / removed from the library
+        'summary_cite',      # an [n] in the summary clicked (the summary itself
+                             # is logged by the server as 'summary')
+    },
 }
 TRACK_DETAILS_MAX = 2000      # characters of JSON per event
 
@@ -1622,6 +1650,14 @@ def track_static_page():
         details = {**details, **_request_meta()}
     log_event(session_id, event_type, details, page=page)
     return '', 204
+
+
+# ── "Summarize these results" for the journal articles page ──────────────────
+# Also posted to from a static page (site/articles/index.html); see
+# article_summary.py. Logged as event 'summary' on page 'articles'.
+article_summary.register(server, app.config.requests_pathname_prefix + 'summarize',
+                         get_engine=_get_track_engine, client_ip=_client_ip,
+                         log_event=log_event, env_path=ENV_PATH)
 
 
 # ── Clickable category labels ─────────────────────────────────────────────────
