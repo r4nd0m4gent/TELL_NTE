@@ -338,6 +338,85 @@ svg#graph-svg{cursor:default}
 .spinner{width:38px;height:38px;border:3px solid #21262d;border-top-color:#1f6feb;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #load-s{font-size:12px;color:#484f58}
+
+/* ── Phones and small tablets ────────────────────────────────────────────
+   The network or map fills the screen. The filters fold behind a button and
+   open over the canvas, so it keeps its size; the counts are one row; the
+   map's counts sit above the map, not on it. The tables are a bottom sheet
+   that shows only its tabs until dragged up (or tapped). The page itself does
+   not scroll. Above 768px none of this applies. */
+#filterMore{display:contents}
+.mobile-only{display:none}
+@media (max-width:768px){
+  .mobile-only{display:revert}
+  html,body{overflow:hidden;overscroll-behavior:none}
+  :root{--peek:62px}
+  #viz{height:calc(100vh - var(--peek));height:calc(100svh - var(--peek));min-height:0;position:relative}
+
+  .tell-header{padding:8px 14px;gap:10px;flex-wrap:nowrap}
+  .tell-header img{height:26px}
+  .tell-header .tell-page-title{font-size:13px;padding-left:10px;min-height:26px;flex:1;min-width:0}
+  .tell-header .tell-home,.tell-header .tell-deep{padding:6px 10px;font-size:12px}
+  .tell-header .tell-home .lbl,.tell-header .tell-deep .lbl{display:none}
+  .tell-header .tell-deep{gap:0}
+
+  #filterbar{position:relative;z-index:30;padding:8px 14px;gap:10px;flex-wrap:nowrap;align-items:center}
+  #filterbar>.fgroup:first-child .flabel{display:none}
+  .filters-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;margin-left:auto;
+    font:600 13px Inter,system-ui,sans-serif;border-radius:6px;border:1px solid #484f58;background:transparent;color:#c9d1d9;cursor:pointer}
+  .filters-btn[aria-expanded="true"]{background:#21262d;border-color:#8b949e;color:#e6edf3}
+  .filters-btn .dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#1f6feb;color:#fff;font-size:11px;line-height:18px;text-align:center}
+  .filters-btn .dot:empty{display:none}
+  #filterMore{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:14px;
+    padding:12px 14px 14px;background:#161b22;border-bottom:1px solid #30363d;
+    box-shadow:0 12px 24px rgba(0,0,0,.55);max-height:calc(100svh - 160px);overflow:auto}
+  #filterMore.open{display:flex}
+  #filterMore .fgroup{width:100%}
+  .fsearch{min-width:0;max-width:none}
+  .btn-group{flex-wrap:wrap}
+  .yr-wrap{width:100%}
+  .yr-track{flex:1;width:auto}
+  .fscope{gap:10px}
+  .chk{font-size:13px}
+  .chk input{width:16px;height:16px}
+  .filters-done{align-self:flex-end;height:34px;padding:0 18px;border-radius:6px;border:none;background:#513773;color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+
+  #statbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:5px 14px;min-height:30px}
+  #statbar::-webkit-scrollbar{display:none}
+  #statbar .bar-right{flex-shrink:0}
+
+  /* The map's counts: a strip above the map (moved there by script) */
+  #map-info.strip{position:static;max-width:none;border:none;border-bottom:1px solid #30363d;border-radius:0;
+    background:#11161d;padding:4px 14px;font-size:11px;flex-shrink:0}
+  #map-info.strip .mi-list{max-height:30svh}
+
+  #legend{left:8px;bottom:8px;max-width:calc(100% - 64px)}
+  .leg-grid{grid-template-columns:auto}
+
+  /* Profile: over the lower part of the canvas, the selection stays visible above it */
+  #org-pop{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-width:none;height:60%}
+  #org-pop.floating{top:12svh;left:0;right:0;bottom:0;width:auto;max-width:none;height:auto;border-radius:12px 12px 0 0}
+  #canvas-wrap.pop-open .maplibregl-ctrl-bottom-right{right:0}
+  #canvas-wrap.pop-open .maplibregl-ctrl-group{display:none}
+
+  /* Tables: the bottom sheet */
+  #tables{position:fixed;left:0;right:0;bottom:0;z-index:50;height:88vh;height:88svh;display:flex;flex-direction:column;
+    border-radius:12px 12px 0 0;border-top:1px solid #30363d;box-shadow:0 -8px 24px rgba(0,0,0,.5);
+    transform:translateY(calc(100% - var(--peek)));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  #tables.open{transform:translateY(0)}
+  #tables.dragging{transition:none}
+  #sheet-grab{flex-shrink:0;touch-action:none;user-select:none;border-radius:12px 12px 0 0;background:#161b22}
+  #sheet-handle{display:flex;justify-content:center;align-items:center;height:18px;cursor:grab}
+  #sheet-handle span{width:40px;height:4px;border-radius:2px;background:#484f58}
+  #panel-tabs{border-top:none;padding:0 8px;gap:0}
+  .ptab{padding:0 10px}
+  .tab-actions button{padding:5px 8px}
+  .tab-actions .lbl{display:none}
+  .pane{flex:1;min-height:0}
+  .tbl-toolbar{padding:6px 12px}
+  .tbl-wrap{flex:1;min-height:0;max-height:none}
+  #orgSearchIn{width:100%}
+}
 </style>
 </head>
 <body>
@@ -350,8 +429,8 @@ svg#graph-svg{cursor:default}
     <img src="https://newtexeco.nl/wp-content/uploads/2023/12/logo_2x.png" alt="NewTexEco">
   </a>
   <h1 class="tell-page-title">Research funding network</h1>
-  <a class="tell-home" href="../"><span aria-hidden="true">←</span> Back to Home</a>
-  <a class="tell-deep" href="../articles/" title="Search the articles of open-access textile journals">Deep dive</a>
+  <a class="tell-home" href="../" aria-label="Back to Home"><span aria-hidden="true">←</span><span class="lbl">Back to Home</span></a>
+  <a class="tell-deep" href="../articles/" title="Search the articles of open-access textile journals" aria-label="Deep dive"><span class="lbl">Deep dive</span></a>
 </header>
 
 <!-- ═══ FILTER PANEL ═════════════════════════════════════════════════════ -->
@@ -363,7 +442,10 @@ svg#graph-svg{cursor:default}
       <button class="view-btn" data-view="map" title="The organisations on a map">Map</button>
     </div>
   </div>
+  <button id="filtersBtn" class="filters-btn mobile-only" aria-expanded="false" aria-controls="filterMore">Filters <span class="dot" id="filtersDot"></span></button>
 
+  <!-- On phones these fold behind the Filters button; elsewhere they sit in the bar -->
+  <div id="filterMore">
   <div class="fgroup">
     <span class="flabel">Funding programme</span>
     <div class="btn-group" id="progGroup">
@@ -412,6 +494,8 @@ svg#graph-svg{cursor:default}
       <button id="searchClear" title="Clear the search and the keywords" aria-label="Clear the search and the keywords">✕</button>
     </div>
   </div>
+  <button class="filters-done mobile-only" id="filtersDone">Done</button>
+  </div><!-- /#filterMore -->
 </div>
 
 <!-- ═══ STATUS STRIP: counts ═════════════════════════════════════════════ -->
@@ -472,13 +556,17 @@ svg#graph-svg{cursor:default}
 
 <!-- ═══ TABLES ═══════════════════════════════════════════════════════════ -->
 <section id="tables">
+  <!-- On phones: drag this up or down, or tap the handle -->
+  <div id="sheet-grab">
+  <div id="sheet-handle" class="mobile-only" role="button" tabindex="0" aria-label="Show or hide the tables"><span></span></div>
   <div id="panel-tabs">
     <div class="ptab active" data-panel="proj">Projects <span class="cnt" id="proj-count">0</span></div>
     <div class="ptab" data-panel="orgs">Organisations <span class="cnt" id="nl-org-count">0</span></div>
     <div class="tab-actions">
-      <button id="downloadBtn">⬇ Download CSV</button>
-      <button id="resetExclBtn">Reset excluded</button>
+      <button id="downloadBtn">⬇ <span class="lbl">Download </span>CSV</button>
+      <button id="resetExclBtn">Reset<span class="lbl"> excluded</span></button>
     </div>
+  </div>
   </div>
 
   <!-- Projects -->
@@ -1507,7 +1595,8 @@ function fitView(nodes){
   const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const ew=x1-x0||1,eh=y1-y0||1;
-  const sc=Math.min(0.86*W/ew,0.86*H/eh,5);
+  const fill=isMobile() ? 0.94 : 0.86;   // a phone has no width to spare for margins
+  const sc=Math.min(fill*W/ew,fill*H/eh,5);
   svg.transition().duration(700)
     .call(zoomBehavior.transform,d3.zoomIdentity
       .translate(W/2-sc*(x0+ew/2), H/2-sc*(y0+eh/2)).scale(sc));
@@ -1797,6 +1886,18 @@ function layoutComponents(nodes, links, W, H){
   }
   circles.sort((a,b)=>b.r-a.r);
   d3.packSiblings(circles);
+  // The pack is round. On a portrait screen (a phone) that leaves the top and
+  // bottom empty, so the groups are drawn into a tall oval instead: pulled to
+  // the middle harder sideways than up and down, kept apart by their circles.
+  if(H>W*1.2 && circles.length>1){
+    const ratio=W/H;
+    const sim=d3.forceSimulation(circles)
+      .force('x',d3.forceX(0).strength(0.15))
+      .force('y',d3.forceY(0).strength(0.15*ratio**3))
+      .force('collide',d3.forceCollide(c=>c.r).iterations(3))
+      .stop();
+    for(let i=0;i<300;i++) sim.tick();
+  }
   for(const c of circles){
     for(const n of c.nodes){
       n.x+=W/2+c.x; n.y+=H/2+c.y;
@@ -1914,6 +2015,7 @@ function clearHoverHighlight(){
 // ══════════════════════════════════════════════════════════════════════════
 function render(){
   const projects=filteredProjects();
+  updateFiltersDot();
   applySearch(projects);
   updateStats(projects);
   updateProjList(projects);
@@ -2444,13 +2546,24 @@ function renderPanel(){
   el.querySelector('.mp-body').scrollTop=0;
   placePanel();
 
-  // Keep the selection in view: pan if the panel would cover it
-  const free=wrap.clientWidth-el.offsetWidth-30;
+  // Keep the selection in view: pan if the panel would cover it. On a phone
+  // the panel covers the lower part of the canvas, so the pan is upwards.
   const node=view==='map' && selectedOrg && mapNodes.find(x=>x.name===selectedOrg);
-  if(node && node.x+node.rr>free) mapObj.panBy([node.x+node.rr-free+40,0]);
-  if(view==='network' && pinnedNode && !el.classList.contains('floating')){
-    const t=d3.zoomTransform(svg.node()), sx=t.applyX(pinnedNode.x);
-    if(sx>free) svg.transition().duration(400).call(zoomBehavior.translateBy,-(sx-free+60)/t.k,0);
+  const docked=!el.classList.contains('floating');
+  if(isMobile()){
+    const freeH=wrap.clientHeight-el.offsetHeight-16;
+    if(docked && node && node.y+node.rr>freeH) mapObj.panBy([0,node.y-freeH/2]);
+    if(docked && view==='network' && pinnedNode){
+      const t=d3.zoomTransform(svg.node()), sy=t.applyY(pinnedNode.y);
+      if(sy>freeH-10) svg.transition().duration(400).call(zoomBehavior.translateBy,0,(freeH/2-sy)/t.k);
+    }
+  } else {
+    const free=wrap.clientWidth-el.offsetWidth-30;
+    if(node && node.x+node.rr>free) mapObj.panBy([node.x+node.rr-free+40,0]);
+    if(view==='network' && pinnedNode && docked){
+      const t=d3.zoomTransform(svg.node()), sx=t.applyX(pinnedNode.x);
+      if(sx>free) svg.transition().duration(400).call(zoomBehavior.translateBy,-(sx-free+60)/t.k,0);
+    }
   }
   el.querySelector('.mp-close').addEventListener('click',clearFocus);
   el.querySelectorAll('[data-org]').forEach(b=>b.addEventListener('click',()=>setOrgFocus(b.dataset.org)));
@@ -2567,6 +2680,11 @@ function projPanelHtml(p){
 // The panel sits in the network or map, but floats at the side of the window
 // when they are mostly scrolled out of view, e.g. after a click in a table
 function placePanel(){
+  // Phones: the page doesn't scroll; the panel floats while the tables are up
+  if(isMobile()){
+    document.getElementById('org-pop').classList.toggle('floating', sheetIsOpen());
+    return;
+  }
   const r=document.getElementById('canvas-wrap').getBoundingClientRect();
   const seen=Math.min(r.bottom,window.innerHeight)-Math.max(r.top,0);
   document.getElementById('org-pop').classList.toggle('floating', seen < r.height*0.5);
@@ -2691,7 +2809,10 @@ document.getElementById('resetExclBtn').addEventListener('click',()=>{
 // ══════════════════════════════════════════════════════════════════════════
 // PANEL TABS
 // ══════════════════════════════════════════════════════════════════════════
-document.querySelectorAll('.ptab').forEach(tab=>tab.addEventListener('click',()=>{
+document.querySelectorAll('.ptab').forEach(tab=>tab.addEventListener('click',e=>{
+  // On a phone, tapping a tab also raises the tables (not when the search
+  // switches tabs by itself)
+  if(e.isTrusted && isMobile()) setSheet(true);
   document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
   tab.classList.add('active');
   if(activePanel!==tab.dataset.panel) track('tab_change',{panel:tab.dataset.panel});
@@ -2713,6 +2834,108 @@ function wireSort(tableId, getSort, rerender){
 }
 wireSort('projTable', ()=>projSort, updateProjList);
 wireSort('orgTable',  ()=>orgSort,  renderNLOrgs);
+
+// ══════════════════════════════════════════════════════════════════════════
+// PHONES: filters behind a button, the map's counts above the map, the
+// tables as a bottom sheet (the layout itself is in the CSS, max-width:768px)
+// ══════════════════════════════════════════════════════════════════════════
+function isMobile(){ return window.matchMedia('(max-width:768px)').matches; }
+
+// Filters: the button opens the panel over the canvas; Done, the button again
+// or a touch on the canvas closes it. The dot counts what differs from the
+// page's defaults, so a filter still applies visibly while the panel is shut.
+const filterMoreEl=document.getElementById('filterMore');
+const filtersBtnEl=document.getElementById('filtersBtn');
+function setFiltersOpen(open){
+  filterMoreEl.classList.toggle('open',open);
+  filtersBtnEl.setAttribute('aria-expanded',open);
+}
+filtersBtnEl.addEventListener('click',()=>setFiltersOpen(!filterMoreEl.classList.contains('open')));
+document.getElementById('filtersDone').addEventListener('click',()=>setFiltersOpen(false));
+document.getElementById('canvas-wrap').addEventListener('pointerdown',()=>setFiltersOpen(false));
+function updateFiltersDot(){
+  let n=document.querySelectorAll('#progGroup .tog-btn:not(.active)').length ? 1 : 0;
+  const yr=['yrFrom','yrTo'].map(id=>document.getElementById(id));
+  if(yr.some(el=>el.value!==el.defaultValue)) n++;
+  document.querySelectorAll('#filterMore input[type=checkbox]').forEach(el=>{ if(el.checked!==el.defaultChecked) n++; });
+  n+=searchKw.length + (searchTerm?1:0);
+  document.getElementById('filtersDot').textContent=n||'';
+}
+
+// The map's counts: on a phone a strip above the map instead of a box on it
+function placeMapInfo(){
+  const mi=document.getElementById('map-info'), strip=isMobile();
+  if(strip===mi.classList.contains('strip')) return;
+  mi.classList.toggle('strip',strip);
+  if(strip) document.getElementById('statbar').after(mi);
+  else document.getElementById('canvas-wrap').insertBefore(mi,document.getElementById('org-pop'));
+  if(mapObj) mapObj.resize();
+}
+
+// Tables: a sheet that stays down, showing its tabs, until dragged up or its
+// handle or a tab is tapped. Dragged, it follows the finger and settles open
+// or shut by where it is let go and how fast it was moving.
+const sheetEl=document.getElementById('tables');
+const grabEl=document.getElementById('sheet-grab');
+function sheetIsOpen(){ return isMobile() && sheetEl.classList.contains('open'); }
+function setSheet(open){
+  sheetEl.classList.toggle('open',open);
+  if(open) setFiltersOpen(false);
+  if(!document.getElementById('org-pop').hidden) placePanel();
+}
+let sheetDrag=null, sheetNoClick=false;
+grabEl.addEventListener('pointerdown',e=>{
+  if(!isMobile() || e.button>0 || e.target.closest('button,input')) return;
+  sheetNoClick=false;
+  sheetDrag={y0:e.clientY, id:e.pointerId, open:sheetEl.classList.contains('open'),
+             shut:sheetEl.offsetHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--peek'))||62),
+             moved:false, y:0, v:0, last:e.clientY, t:e.timeStamp};
+});
+grabEl.addEventListener('pointermove',e=>{
+  const d=sheetDrag;
+  if(!d) return;
+  const dy=e.clientY-d.y0;
+  if(!d.moved){
+    if(Math.abs(dy)<6) return;
+    d.moved=true;
+    grabEl.setPointerCapture(d.id);
+    sheetEl.classList.add('dragging');
+    setFiltersOpen(false);
+  }
+  d.y=Math.max(0,Math.min(d.shut,(d.open?0:d.shut)+dy));
+  sheetEl.style.transform=`translateY(${d.y}px)`;
+  if(e.timeStamp>d.t){ d.v=(e.clientY-d.last)/(e.timeStamp-d.t); d.last=e.clientY; d.t=e.timeStamp; }
+});
+function endSheetDrag(){
+  const d=sheetDrag;
+  sheetDrag=null;
+  if(!d || !d.moved) return;
+  sheetEl.classList.remove('dragging');
+  sheetEl.style.transform='';
+  // A flick decides; otherwise the half-way point
+  setSheet(d.v<-0.3 ? true : d.v>0.3 ? false : d.y<d.shut/2);
+  sheetNoClick=true;   // the click that ends a drag is not a tap on a tab
+}
+grabEl.addEventListener('pointerup',endSheetDrag);
+grabEl.addEventListener('pointercancel',endSheetDrag);
+grabEl.addEventListener('click',e=>{
+  if(sheetNoClick){ sheetNoClick=false; e.stopPropagation(); e.preventDefault(); }
+},true);
+const handleEl=document.getElementById('sheet-handle');
+handleEl.addEventListener('click',()=>setSheet(!sheetEl.classList.contains('open')));
+handleEl.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); handleEl.click(); }
+});
+
+// Phone or not can change (rotating a tablet, resizing a window)
+window.matchMedia('(max-width:768px)').addEventListener('change',()=>{
+  placeMapInfo();
+  setFiltersOpen(false);
+  if(!document.getElementById('org-pop').hidden) placePanel();
+});
+placeMapInfo();
+// The legend starts folded on a phone; it is one tap away
+if(isMobile()) document.getElementById('legend').open=false;
 
 // ══════════════════════════════════════════════════════════════════════════
 // CONTROLS
@@ -2761,6 +2984,7 @@ function runSearch(){
   clearTimeout(searchTimer);
   searchTerm=sbEl.value.trim();
   scEl.classList.toggle('visible',!!(searchTerm||searchKw.length));
+  updateFiltersDot();
   // The results are in the project table
   if(searchTerm && activePanel!=='proj') document.querySelector('.ptab[data-panel="proj"]').click();
   applySearch(currentProjects);
@@ -2871,7 +3095,14 @@ document.getElementById('orgSearchIn').addEventListener('input',e=>{
   renderNLOrgs(filteredProjects());
 });
 
-window.addEventListener('resize',()=>{ if(simulation) fitView(simulation.nodes()); });
+// Refit when the width changes. A phone's address bar showing or hiding only
+// changes the height, and refitting then would undo the visitor's zoom.
+let fitWidth=window.innerWidth;
+window.addEventListener('resize',()=>{
+  if(isMobile() && window.innerWidth===fitWidth) return;
+  fitWidth=window.innerWidth;
+  if(simulation) fitView(simulation.nodes());
+});
 
 // ══════════════════════════════════════════════════════════════════════════
 // BOOT
