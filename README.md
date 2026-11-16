@@ -27,8 +27,10 @@ Live site: <https://tell.newtexeco.nl>
   and founding year (legends are clickable). KPI tiles show active businesses,
   registered websites and public website contacts.
 - **Keywords**: each company has a merged list of curated tags and terms
-  collected from its public website. Keywords are searchable one at a time, and
-  a keyword cloud at the bottom of the page follows the filters.
+  collected from its public website. Word forms are folded into one neutral
+  form ('recycled', 'recycling' → 'recycle'; 'shoes' → 'shoe'; see
+  `keyword_forms.py`). Keywords are searchable one at a time, and a keyword
+  cloud at the bottom of the page follows the filters.
 - **Company profiles**: click a company name to open its profile.
 - **Table and export**: server-side company table. The filtered data and
   e-mail contacts can be exported.

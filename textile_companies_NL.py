@@ -16,6 +16,7 @@ import pandas as pd
 import pgeocode
 import classification
 import article_summary
+import keyword_forms
 
 # ── Colors ────────────────────────────────────────────────────────────────────
 nte_violet   = '#513773'
@@ -556,6 +557,13 @@ def split_tags(value):
 # Split every company's keywords once at load: the filter, the dropdown and the
 # table all work on the list, and re-splitting ~11k strings per callback adds up.
 data['tag_list'] = data['tags'].map(split_tags)
+# One form per keyword: 'recycled' and 'recycling' are shown, filtered and
+# counted as 'recycle' (keyword_forms.py). The tags string is rebuilt from the
+# folded list so the Excel export says the same as the table.
+KEYWORD_FORMS = keyword_forms.neutral_forms(
+    Counter(t for tags in data['tag_list'] for t in tags))
+data['tag_list'] = data['tag_list'].map(lambda tags: keyword_forms.apply(tags, KEYWORD_FORMS))
+data['tags'] = data['tag_list'].map(', '.join)
 
 # The merged keyword vocabulary runs to tens of thousands of terms, too many to
 # ship to the browser as dropdown options. The dropdown instead asks the server
@@ -1060,7 +1068,9 @@ def filter_data(regions, companies, keywords=None, cities=None, consortiums=None
         # Match whole keywords, not substrings: 'wear' used to also pull in
         # 'workwear' and 'swimwear', and a keyword containing a regex character
         # used to raise. A company matches when it has any selected keyword.
-        wanted   = {str(k).strip().lower() for k in keywords}
+        # A keyword from an older link or export may be a form that is now
+        # folded ('recycling'); it matches as its neutral form.
+        wanted   = {KEYWORD_FORMS.get(k, k) for k in (str(k).strip().lower() for k in keywords)}
         filtered = filtered[filtered['tag_list'].map(
             lambda tags: not wanted.isdisjoint(tags))]
     if consortiums and 'id' in filtered.columns:
