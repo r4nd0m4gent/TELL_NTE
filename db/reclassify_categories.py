@@ -58,7 +58,7 @@ from sqlalchemy import create_engine, text
 ENV_PATH = Path(__file__).resolve().parent / "mysql" / ".env"
 TECHNICAL = "Technical & industrial"
 GENERAL = "General textile"
-NO_PRODUCT = "No product"       # associations, museums, schools: they sell none
+OTHER = "Other"
 UNDECIDED = "No match"          # hidden by the dashboard
 NO_ORIGINAL = "(none)"          # stood in where a company had no category
 
@@ -95,6 +95,14 @@ TECH_TERMS = {
     "acoustic", "acoustics", "automotive", "medical textiles", "protective",
     "protection", "safety", "reinforcement", "coating", "coated", "laminate",
     "laminated", "conveyor", "hose", "packaging", "agrotextile", "fire retardant",
+}
+# Of the companies added by hand without a registered activity, the ones that
+# make, process or sell textile. The rest - associations, museums, schools,
+# consultancies, platforms - sell no textile and go to 'Other'.
+HANDLES_TEXTILE = {
+    "Alexandra Barker", "Dutch Yarnery", "Regional Textielsorteercentrum Twente",
+    "Schijvens Corporate Fashion", "Wear2Go B.V.,", "Wolboederij Blij Bezuiden",
+    "Zeefier",
 }
 
 
@@ -170,10 +178,11 @@ def decide(row, by_activity: dict) -> tuple:
             category, share, examples = known
             return category, "activity", f"{activity} ({share:.0%} of {examples} classified)"
         if not activity:
-            # No registered activity at all: the associations, museums and
-            # schools added by hand after the KvK import. They sell no product,
-            # which is a fact about them rather than a failure to classify.
-            return NO_PRODUCT, "no activity", "no registered activity"
+            # No registered activity at all: the companies, associations,
+            # museums and schools added by hand after the KvK import.
+            if row["trade_name"] in HANDLES_TEXTILE:
+                return GENERAL, "no activity", "added by hand; works with textile"
+            return OTHER, "no activity", "added by hand; sells no textile"
         return UNDECIDED, "none", None
     return row["old_category"], "unchanged", None
 
@@ -198,11 +207,11 @@ def main() -> int:
                 else "COALESCE(t.category, :none)")
     df = pd.read_sql(text(
         "SELECT o.id, o.trade_name, o.main_activity,"
-        f"       {old_expr} AS old_category,"
+        f"       {old_expr} AS old_category, t.category AS current_category,"
         "       COALESCE(ts.tags_new, t.tags) AS terms"
         "  FROM organizations o JOIN tags t ON t.id = o.id"
         "  LEFT JOIN tags_scraped ts ON ts.id = o.id"
-        f" WHERE {decided_before} t.category = 'Other'"
+        f" WHERE {decided_before} t.category IN ('Other', 'No product')"
         "    OR t.category = 'No match' OR t.category IS NULL OR t.category = ''"),
         engine, params={"none": NO_ORIGINAL})
     print(f"companies considered (Other, No match, blank): {len(df):,}")
@@ -216,7 +225,9 @@ def main() -> int:
         "decided_by": [d[1] for d in decided],
         "evidence": [d[2] for d in decided],
     })
-    changed = out[out["category"] != out["old_category"]]
+    # Compared with the current label, not the original, so a company decided
+    # differently than on an earlier run is rewritten too.
+    changed = out[out["category"] != df["current_category"]]
 
     print(f"\nchanged: {len(changed):,}")
     for (old, new), n in Counter(zip(changed["old_category"], changed["category"])).most_common():
