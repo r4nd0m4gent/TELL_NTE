@@ -15,14 +15,17 @@ look the same and stay the same:
     registered facts employees, founding year, activity... when the website
                      belongs to exactly one company in TELL
     classification   the registered one, or for a website TELL does not know:
-                     class     the rules of db/classify_companies.py, when they
-                               find a Frontrunner or a Multinational
                      category  } that of the NEIGHBOURS companies whose
                      tier      } keywords are most alike, if at least MIN_SHARE
                                  of them (weighted) agree; otherwise left open.
                      Checked on 1,000 registered companies with a website and 8
                      or more keywords, each judged by the others: 84% right on
                      category (given for 68% of them), 80% on tier (for 57%).
+    stakeholder      value chain business, facilitator or governmental: from the
+                     registered supply chain tier if there is one, otherwise by
+                     the rules of stakeholder_class.py
+
+The company class (Frontrunner, ...) of the dashboard's profile is left out here.
 
 Nothing is stored: no database writes, only a small cache in memory.
 """
@@ -44,7 +47,7 @@ import dash
 from dash import Input, Output, State, dcc, html
 
 import keyword_forms
-from db import classify_companies
+import stakeholder_class
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TIME_LIMIT = 60             # seconds for the whole scrape, then it is stopped
@@ -236,10 +239,20 @@ def _readable(evidence: str) -> str:
     return re.sub(r' x(\d+)', r' ×\1', evidence).replace(';', ',')
 
 
+def _stakeholder(found, tier=None) -> str | None:
+    """The stakeholder class. A company TELL has placed in the supply chain is a
+    value chain business whatever its website reads like; 'No tier' is what the
+    organisations outside the chain have, so those are judged by their website."""
+    if tier and tier not in ('No tier', 'No match'):
+        return stakeholder_class.BUSINESS
+    host = site_key(found['final_url']).split('/')[0]
+    return stakeholder_class.classify(found['website_words'], found['name'],
+                                      found['description'], host, found['textile'])
+
+
 def build_profile(found, ref, company_profile, load_details, stat, section):
     """The profile of a scraped website, as a list of Dash components."""
-    terms = found['terms']
-    keywords = ref.keywords(terms)
+    keywords = ref.keywords(found['terms'])
     matches = ref.registered(found['input_url'], found['final_url'])
     languages = ', '.join(found['languages'])
     live = {'emails': '; '.join(found['emails']), 'languages': languages}
@@ -247,7 +260,8 @@ def build_profile(found, ref, company_profile, load_details, stat, section):
 
     if len(matches) == 1:
         row = ref.data.loc[matches[0]].to_dict()
-        row['tag_list'] = keywords
+        row.update(tag_list=keywords, company_class=None)
+        stakeholder = _stakeholder(found, row.get('Predicted_Tier'))
         details = {**load_details(int(row['id'])), **live} if row.get('id') else live
         note = _note(html.Strong('This company is in TELL. '),
                      'Its size, activity and classification come from the TELL database; the '
@@ -257,17 +271,11 @@ def build_profile(found, ref, company_profile, load_details, stat, section):
         row = {'trade_name': found['name'], 'website': found['final_url'],
                'city': place.get('city'), 'region': place.get('region'), 'tag_list': keywords}
         details = {**live, 'postcode': place.get('postcode')}
-        estimate = {}
-        if textile in ('yes', 'adjacent'):
-            estimate = ref.estimate(keywords)
-            company_class = classify_companies.classify_row({
-                'tags': ', '.join(terms), 'keywords': ', '.join(terms), 'languages': languages,
-                'employees': None, 'surface': None, 'legal_form': None})['company_class']
-            # SME is what the rules say when nothing points elsewhere, which
-            # without an employee count is no finding
-            if company_class != 'Small-Medium Enterprise':
-                estimate['company_class'] = company_class
-            row.update(estimate)
+        stakeholder = _stakeholder(found)
+        # Product category and tier are about companies in the chain
+        estimate = (ref.estimate(keywords) if textile in ('yes', 'adjacent')
+                    and stakeholder in (stakeholder_class.BUSINESS, None) else {})
+        row.update(estimate)
         if matches:
             note = [html.Strong(f'{len(matches)} companies in TELL use this website. '),
                     'This profile describes the website, not one of them.']
@@ -278,14 +286,14 @@ def build_profile(found, ref, company_profile, load_details, stat, section):
                      if estimate else '')
 
     head, stats, *sections = company_profile(row, details)
-    if len(matches) != 1:
-        # No employees or founding year to show: say what was found instead
-        stats = html.Div([
-            stat('Textile related', TEXTILE_LABELS[textile]),
-            stat('Pages read', str(found['pages_fetched'])),
-            stat('Languages', str(len(found['languages'])) if languages else None),
-            stat('E-mail contacts', str(len(found['emails']))),
-        ], className='tell-profile-stats')
+    site_stats = html.Div([
+        stat('Textile related', TEXTILE_LABELS[textile]),
+        stat('Stakeholder class', stakeholder),
+        stat('Languages', str(len(found['languages'])) if languages else None),
+        stat('Pages read', str(found['pages_fetched'])),
+    ], className='tell-profile-stats')
+    # Without a register entry there are no employees or founding year to show
+    stats = [site_stats, stats] if len(matches) == 1 else [site_stats]
 
     about = ([section('In their own words', html.P(found['description']))]
              if found['description'] else [])
@@ -303,7 +311,7 @@ def build_profile(found, ref, company_profile, load_details, stat, section):
             if len(found['website_words'].split()) < 60 else
             'None of the words on this website are keywords in TELL.',
             className='tell-profile-muted')))
-    return [note, html.Div([head, stats, *about, *sections, relevance],
+    return [note, html.Div([head, *stats, *about, *sections, relevance],
                            className='tell-profile tell-wp-profile')]
 
 

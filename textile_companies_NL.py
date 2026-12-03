@@ -822,7 +822,7 @@ def company_profile(row, details=None):
         sections.append(_profile_section('Classification', html.Div([
             _profile_stat('Product category', category),
             _profile_stat('Supply chain tier', tier),
-            _profile_stat('Company class', company_class),
+            _profile_stat('Company class', company_class) if company_class else None,
         ], className='tell-profile-stats tell-profile-stats-2')))
 
     if org_id is not None:

@@ -46,6 +46,11 @@ dashboard's own, made on the spot ([website_profile.py](website_profile.py)).
 
 - The site is read by `scrape_site()` of the `new_tell_scraper` repository:
   keywords, e-mail contacts, languages and textile relevance.
+- It is given a stakeholder class: value chain business, facilitator (trade
+  associations, research and education, networks, NGOs, museums, consultancies)
+  or governmental. A company with a supply-chain tier in TELL is a value chain
+  business; the others are judged by the words on their website
+  ([stakeholder_class.py](stakeholder_class.py)), and left open when unclear.
 - If the website belongs to one company in TELL, its size, activity and
   classification come from the database. Otherwise the product category and tier
   are estimated from the companies with the most similar keywords, and left open
@@ -133,6 +138,7 @@ be told apart from real visitors.
 textile_companies_NL.py     Dashboard (Dash app); also serves the tracking and summary endpoints
 article_summary.py          "Summarize these results" for the articles page (Claude Haiku)
 website_profile.py          "Profile a website" page of the dashboard
+stakeholder_class.py        Stakeholder class of a website, for that page
 scrape_website.py           Runs the new_tell_scraper on one website for that page
 contribution_form.py        Contribution form (Dash app)
 wsgi.py                     Mounts both apps for Gunicorn (form at /contribute)
