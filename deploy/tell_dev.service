@@ -10,6 +10,8 @@ WorkingDirectory=/home/tell/app-dev
 # visit tracking (it shares the production database)
 Environment=TELL_URL_BASE=/dev/dashboard/
 Environment=TELL_INSTANCE=dev
+# The scraper behind "Profile a website" (website_profile.py); see README.md
+Environment=TELL_SCRAPER_DIR=/home/tell/new_tell_scraper
 
 ExecStart=/home/tell/app/venv/bin/gunicorn \
     --config /home/tell/app-dev/deploy/gunicorn_conf.py \

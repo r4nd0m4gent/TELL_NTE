@@ -16,6 +16,7 @@ import pandas as pd
 import pgeocode
 import classification
 import article_summary
+import website_profile
 import keyword_forms
 
 # ── Colors ────────────────────────────────────────────────────────────────────
@@ -760,10 +761,12 @@ def _profile_section(title, *children):
                     className='tell-profile-section')
 
 
-def company_profile(row):
-    """Build the profile body for one row of `data`."""
+def company_profile(row, details=None):
+    """Build the profile body for one row of `data`. The "Profile a website"
+    page (website_profile.py) passes a row and details of its own."""
     org_id  = _present(row.get('id'))
-    details = load_profile_details(int(org_id)) if org_id is not None else {}
+    if details is None:
+        details = load_profile_details(int(org_id)) if org_id is not None else {}
 
     website = _present(row.get('website'))
     href    = None
@@ -847,6 +850,20 @@ def company_profile(row):
             className='tell-chips tell-profile-keywords')))
 
     return [head, stats, *sections]
+
+
+# ── "Profile a website" page (website_profile.py) ────────────────────────────
+# At <dashboard>/profile/. It needs the scraper of the new_tell_scraper
+# repository and exists only where that is configured: on the server only
+# tell_dev.service sets TELL_SCRAPER_DIR, so production does not have the page.
+# A local run looks for the repository next to this one.
+SCRAPER_DIR = os.getenv('TELL_SCRAPER_DIR') or (
+    os.path.join(os.path.dirname(BASE_DIR), 'new_tell_scraper') if __name__ == '__main__' else '')
+HAS_WEBSITE_PROFILE = bool(SCRAPER_DIR) and os.path.isfile(os.path.join(SCRAPER_DIR, 'web_scraper.py'))
+if HAS_WEBSITE_PROFILE:
+    website_profile.register(server, app.config.requests_pathname_prefix, SCRAPER_DIR,
+                             data, KEYWORD_FORMS, company_profile, load_profile_details,
+                             _profile_stat, _profile_section)
 
 
 def _filter_col(label, dd_id, placeholder, values, options=None):
@@ -1014,6 +1031,11 @@ app.layout = html.Div([
                       'backgroundColor': nte_violet, 'color': 'white',
                       'borderRadius': '6px', 'textDecoration': 'none',
                       'fontSize': '14px', 'fontWeight': '600'}),
+        *([html.A('🔍 Profile a website', href='profile/',
+                  style={'display': 'inline-block', 'padding': '10px 24px',
+                         'backgroundColor': nte_darkblue, 'color': 'white',
+                         'borderRadius': '6px', 'textDecoration': 'none',
+                         'fontSize': '14px', 'fontWeight': '600'})] if HAS_WEBSITE_PROFILE else []),
         classification.get_button(),
         html.A('⬇ Export filtered data', id='export-filtered-link',
                href='', target='_blank',

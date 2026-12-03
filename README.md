@@ -15,6 +15,7 @@ Live site: <https://tell.newtexeco.nl>
 |---|---|
 | `/` | Landing page. Introduces TELL and links to the two perspectives. |
 | `/dashboard/` | **Business specialization**: dashboard of Dutch textile businesses. |
+| `/dashboard/profile/` | **Profile a website** (dev preview only): makes a company profile from a website address. |
 | `/network/` | **Research network**: research-funding network across the Netherlands and the EU. |
 | `/articles/` | **Deep dive**: search the articles of open-access textile journals. Reached by the "Deep dive" button in the page header. |
 | `/contribute/` | Contribution form for feedback and suggested edits or additions. |
@@ -37,6 +38,29 @@ Live site: <https://tell.newtexeco.nl>
 - **Custom classification**: define your own classes with keywords and
   classify every company. This runs keyword matching or the semantic
   (sentence-embedding) classifier, and the results download as Excel.
+
+### Profile a website (`/dashboard/profile/`)
+
+Enter a website address and get a company profile in the layout of the
+dashboard's own, made on the spot ([website_profile.py](website_profile.py)).
+
+- The site is read by `scrape_site()` of the `new_tell_scraper` repository:
+  keywords, e-mail contacts, languages and textile relevance.
+- If the website belongs to one company in TELL, its size, activity and
+  classification come from the database. Otherwise the product category and tier
+  are estimated from the companies with the most similar keywords, and left open
+  when those disagree.
+- Nothing is stored in the database. One website is read at a time, each visitor
+  can profile 20 an hour, and a website read in the last 24 hours comes from memory.
+- The scraper runs as a separate process
+  ([scrape_website.py](scrape_website.py)) with a time limit and without the
+  database credentials, and can only connect to public addresses.
+
+The page exists only where the scraper is configured: `TELL_SCRAPER_DIR` points
+to its folder (set in `deploy/tell_dev.service`, not in production). A local
+`python textile_companies_NL.py` looks for `../new_tell_scraper`. The scraper
+needs `beautifulsoup4` and `lxml`, in the virtualenv or in a `vendor/` folder
+inside its own.
 
 ### Research network (`/network/`)
 
@@ -108,6 +132,8 @@ be told apart from real visitors.
 ```
 textile_companies_NL.py     Dashboard (Dash app); also serves the tracking and summary endpoints
 article_summary.py          "Summarize these results" for the articles page (Claude Haiku)
+website_profile.py          "Profile a website" page of the dashboard
+scrape_website.py           Runs the new_tell_scraper on one website for that page
 contribution_form.py        Contribution form (Dash app)
 wsgi.py                     Mounts both apps for Gunicorn (form at /contribute)
 classification.py           Custom-classification feature of the dashboard
@@ -169,6 +195,13 @@ touching production:
 sudo bash /home/tell/app-dev/deploy/setup_dev.sh            # set up / refresh
 sudo bash /home/tell/app-dev/deploy/setup_dev.sh --remove   # take it down
 ```
+
+"Profile a website" needs the scraper on the server, in
+`/home/tell/new_tell_scraper`: `web_scraper.py`, `site_enrichment.py`,
+`lexicons.py`, `translate_keywords.py` and `translation_cache.sqlite`, with its
+dependencies in `vendor/`
+(`pip install --target /home/tell/new_tell_scraper/vendor beautifulsoup4 lxml`).
+Copy the files again when the scraper changes.
 
 `redeploy.sh` overwrites the production Nginx config, which removes the dev
 preview. **Rerun `setup_dev.sh` after every production redeploy.**
