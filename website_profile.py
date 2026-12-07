@@ -25,7 +25,10 @@ look the same and stay the same:
                      registered supply chain tier if there is one, otherwise by
                      the rules of stakeholder_class.py
 
-The company class (Frontrunner, ...) of the dashboard's profile is left out here.
+At the top the profile shows only: textile related, stakeholder class, product
+category and supply chain tier. The register's employees, founding year, legal
+form and surface, and the company class (Frontrunner, ...) of the dashboard's
+profile are left out here.
 
 Nothing is stored: no database writes, only a small cache in memory.
 """
@@ -239,6 +242,14 @@ def _readable(evidence: str) -> str:
     return re.sub(r' x(\d+)', r' ×\1', evidence).replace(';', ',')
 
 
+def _present(value):
+    """None for an empty or missing value (NaN from the table included)."""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return None
+    text = str(value).strip()
+    return text or None
+
+
 def _stakeholder(found, tier=None) -> str | None:
     """The stakeholder class. A company TELL has placed in the supply chain is a
     value chain business whatever its website reads like; 'No tier' is what the
@@ -264,7 +275,7 @@ def build_profile(found, ref, company_profile, load_details, stat, section):
         stakeholder = _stakeholder(found, row.get('Predicted_Tier'))
         details = {**load_details(int(row['id'])), **live} if row.get('id') else live
         note = _note(html.Strong('This company is in TELL. '),
-                     'Its size, activity and classification come from the TELL database; the '
+                     'Its activity and classification come from the TELL database; the '
                      'contacts and keywords were read from the website.')
     else:
         place = ref.place(found['website_words'])
@@ -285,15 +296,17 @@ def build_profile(found, ref, company_profile, load_details, stat, section):
         note = _note(*note, ' The classification is an estimate from its keywords.'
                      if estimate else '')
 
-    head, stats, *sections = company_profile(row, details)
-    site_stats = html.Div([
+    # The classification goes in the row of facts at the top, so the
+    # dashboard's profile is asked without it (no 'Classification' section)
+    category = _present(row.pop('Predicted_Category', None))
+    tier = _present(row.pop('Predicted_Tier', None))
+    head, _register_stats, *sections = company_profile(row, details)
+    stats = html.Div([
         stat('Textile related', TEXTILE_LABELS[textile]),
         stat('Stakeholder class', stakeholder),
-        stat('Languages', str(len(found['languages'])) if languages else None),
-        stat('Pages read', str(found['pages_fetched'])),
+        stat('Product category', category),
+        stat('Supply chain tier', tier),
     ], className='tell-profile-stats')
-    # Without a register entry there are no employees or founding year to show
-    stats = [site_stats, stats] if len(matches) == 1 else [site_stats]
 
     about = ([section('In their own words', html.P(found['description']))]
              if found['description'] else [])
@@ -311,7 +324,7 @@ def build_profile(found, ref, company_profile, load_details, stat, section):
             if len(found['website_words'].split()) < 60 else
             'None of the words on this website are keywords in TELL.',
             className='tell-profile-muted')))
-    return [note, html.Div([head, *stats, *about, *sections, relevance],
+    return [note, html.Div([head, stats, *about, *sections, relevance],
                            className='tell-profile tell-wp-profile')]
 
 
