@@ -51,10 +51,16 @@ dashboard's own, made on the spot ([website_profile.py](website_profile.py)).
   or governmental. A company with a supply-chain tier in TELL is a value chain
   business; the others are judged by the words on their website
   ([stakeholder_class.py](stakeholder_class.py)), and left open when unclear.
-- If the website belongs to one company in TELL, its size, activity and
-  classification come from the database. Otherwise the product category and tier
-  are estimated from the companies with the most similar keywords, and left open
-  when those disagree.
+- If the website belongs to one company in TELL, its activity and classification
+  come from the database. Otherwise the product category and tier are estimated
+  from the companies with the most similar keywords, and left open when those
+  disagree.
+- At the top: textile related, stakeholder class, product category and tier. The
+  visitor can confirm the last three or correct them with dropdowns (several
+  values each). Each answer is a line of JSON in `data/profile_feedback.jsonl`
+  (`TELL_PROFILE_FEEDBACK` to put it elsewhere): the website, what was shown and
+  what was chosen, no IP address. 30 answers per visitor an hour; TELL itself
+  does not change by them.
 - Nothing is stored in the database. One website is read at a time, each visitor
   can profile 20 an hour, and a website read in the last 24 hours comes from memory.
 - The scraper runs as a separate process

@@ -260,6 +260,26 @@ body { margin: 0; background: #f7f7f5; font-family: 'Inter', sans-serif; color: 
     width: auto; max-height: none; border: 1px solid #e9e6ef;
     box-shadow: 0 1px 2px rgba(30, 20, 50, 0.04), 0 4px 16px rgba(30, 20, 50, 0.05);
 }
+/* Is the classification right? Yes / correct it with dropdowns */
+.tell-wp-fb { margin: -8px 0 6px; }
+.tell-wp-fb-ask {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 14px; font-size: 14px; color: #444;
+}
+.tell-wp-fb-buttons { display: flex; gap: 8px; }
+.tell-wp-fb-button {
+    height: 34px; padding: 0 16px; border: 1px solid #513773; border-radius: 8px;
+    background: #513773; color: #fff; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.tell-wp-fb-button:hover { background: #412b5d; }
+.tell-wp-fb-button:focus-visible { outline: 2px solid #513773; outline-offset: 2px; }
+.tell-wp-fb-button-alt { background: #fff; color: #513773; }
+.tell-wp-fb-button-alt:hover { background: #f7f5fa; }
+.tell-wp-fb-edit { margin-top: 4px; padding: 12px 14px; border-radius: 8px; background: #f7f5fa; }
+.tell-wp-fb-edit > p { margin: 0 0 10px; }
+.tell-wp-fb-field { margin-bottom: 10px; }
+.tell-wp-fb-done:not(:empty) { font-size: 14px; color: #2f6b45; font-weight: 600; }
 
 /* ── Responsive: dashboard on phones ──────────────────────────────────── */
 @media (max-width: 768px) {
@@ -316,6 +336,8 @@ body { margin: 0; background: #f7f7f5; font-family: 'Inter', sans-serif; color: 
     .tell-wp { padding: 24px 14px 40px; }
     .tell-wp-form { flex-direction: column; }
     .tell-wp-form .dash-input-container { flex: none; width: 100%; }
+    .tell-wp-fb-buttons, .tell-wp-fb-button { width: 100%; }
+    .tell-wp-fb-button { height: 40px; }
 
     /* Buttons go full width and easier to tap */
     .tell-buttons > a,
