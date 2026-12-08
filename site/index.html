@@ -32,6 +32,12 @@
       border-radius: 12px; padding: 22px 22px 20px;
       box-shadow: 0 1px 2px rgba(30,20,50,0.04), 0 4px 16px rgba(30,20,50,0.05);
     }
+    /* Illustration across the top of the card, edge to edge like the
+       screenshots on the perspective cards */
+    .benefit .art {
+      display: block; width: calc(100% + 44px); height: auto; aspect-ratio: 320 / 140;
+      margin: -22px -22px 16px; border-bottom: 1px solid #e9e6ef;
+    }
     .benefit h3 { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
     .benefit .who { font-size: 0.82rem; line-height: 1.5; color: #6b6b76; margin-top: 4px; }
     .benefit ul { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -43,6 +49,14 @@
       content: ''; position: absolute; left: 0; top: 0.62em;
       width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
     }
+
+    /* ── Intro to the perspective cards below it ──────────── */
+    .intro-data { max-width: 860px; margin: 0 auto; padding: 0 40px 24px; }
+    /* Sized as a section heading, like "Who the TELL is for", not as the page title */
+    .intro-data h1, .intro-data h2 {
+      font-size: 1.35rem; font-weight: 700; color: #513773; line-height: 1.3; margin-bottom: 10px;
+    }
+    .intro-data p { font-size: 0.95rem; line-height: 1.7; color: #444; }
 
     /* ── Perspective cards ───────────────────────────────── */
     .perspectives {
@@ -91,6 +105,9 @@
       .intro p { font-size: 0.95rem; line-height: 1.65; }
       .benefits { padding: 0 20px 32px; }
       .benefit-grid { gap: 16px; }
+      .intro-data { padding: 0 20px 18px; }
+      .intro-data h1, .intro-data h2 { font-size: 1.2rem; }
+      .intro-data p { font-size: 0.92rem; line-height: 1.65; }
       .perspectives { padding: 0 20px 40px; gap: 16px; }
       .card { padding: 22px; }
       .card .preview { width: calc(100% + 44px); margin: -22px -22px 6px; }
@@ -107,11 +124,11 @@
     <div class="intro">
       <h1>Textile Ecosystem Living Lab (TELL)</h1>
       <p>
-          The TELL provides a multi-perspective representation of the Textile, Clothing, Leather,
-          and Footwear sector, from the geographical and semantic (or thematic) to the relational 
-          networks through which knowledge is shared. To facilitate collaboration and innovation, 
-          you can navigate across different fields of expertise (keywords) and find 
-          research institutions and businesses that are advancing knowledge across the sector.
+          The TELL is research tool focusing on the Textile, Clothing, Leather, and Footwear (TCLF)
+          ecosystem, developed as part of the NewTexEco project to facilitate knowledge sharing, 
+          collaboration and innovation. You can navigate across different fields of expertise 
+          through data visualizations and keyword tags to find actors that are advancing knowledge 
+          and resources across the sector.
       </p>
     </div>
 
@@ -119,8 +136,9 @@
       <h2 id="benefits-title">Who the TELL is for</h2>
       <div class="benefit-grid">
         <div class="benefit" style="--accent: #513773">
+          <img class="art" src="img/benefit-businesses.svg" width="320" height="140" alt="">
           <h3>Businesses</h3>
-          <p class="who">Brands, producers, suppliers, retailers and recyclers</p>
+          <p class="who">Brands, producers, suppliers, retailers and circular economy actors</p>
           <ul>
             <li>Find suppliers, producers and customers by what they actually do,
                 where they are and where they sit in the supply chain.</li>
@@ -134,6 +152,7 @@
         </div>
 
         <div class="benefit" style="--accent: #54639E">
+          <img class="art" src="img/benefit-governments.svg" width="320" height="140" alt="">
           <h3>Governments</h3>
           <p class="who">Municipalities, provinces and national policy makers</p>
           <ul>
@@ -149,21 +168,29 @@
         </div>
 
         <div class="benefit" style="--accent: #2f6b45">
+          <img class="art" src="img/benefit-facilitators.svg" width="320" height="140" alt="">
           <h3>Facilitators</h3>
           <p class="who">Clusters, branch associations, knowledge institutions and innovation brokers</p>
           <ul>
             <li>Bring together the organizations working on a shared theme, such as
                 recycling or workwear, by filtering on its keywords.</li>
-            <li>Build consortia for funding calls from organizations with a track
-                record in the research theme.</li>
-            <li>View the members of a consortium together on the map and in the
-                charts.</li>
-            <li>Send partners a company profile as a single link, or a filtered
-                selection as a spreadsheet.</li>
+            <li>Build consortia for funding calls connecting organizations with a track
+                record in specific research themes.</li>
+            <li>Export data and business contacts from a filtered selection to expand
+              your network of collaborations.</li>
           </ul>
         </div>
       </div>
     </section>
+
+    <div class="intro-data">
+      <h1>Data representations</h1>
+      <p>
+          The TELL provides a multi-perspective representation of the TCLF sector, from the geographical 
+          distribution of business activity to the semantic mapping of specializations and the relational 
+          networks through which knowledge is shared.
+      </p>
+    </div>
 
     <div class="perspectives">
       <a class="card" href="dashboard/">

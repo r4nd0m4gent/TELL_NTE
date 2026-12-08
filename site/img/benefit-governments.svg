@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140">
+  <!-- Governments: a map pin, a town hall and a chart -->
+  <rect width="320" height="140" fill="#eceff7"/>
+  <rect y="118" width="320" height="22" fill="#dde2f0"/>
+
+  <!-- map pin -->
+  <ellipse cx="56" cy="114" rx="14" ry="4" fill="#cfd5ea"/>
+  <path d="M56 112 C44 94 38 86 38 76 a18 18 0 0 1 36 0 c0 10 -6 18 -18 36 Z" fill="#54639E"/>
+  <circle cx="56" cy="76" r="7" fill="#eceff7"/>
+
+  <!-- town hall with a flag -->
+  <line x1="160" y1="10" x2="160" y2="30" stroke="#54639E" stroke-width="2.5"/>
+  <path d="M161 11 h20 l-5 6 l5 6 h-20 Z" fill="#8d98c4"/>
+  <path d="M98 58 L160 30 L222 58 Z" fill="#54639E"/>
+  <rect x="98" y="58" width="124" height="8" fill="#54639E"/>
+  <g fill="#8d98c4">
+    <rect x="108" y="66" width="10" height="40"/>
+    <rect x="130" y="66" width="10" height="40"/>
+    <rect x="155" y="66" width="10" height="40"/>
+    <rect x="180" y="66" width="10" height="40"/>
+    <rect x="202" y="66" width="10" height="40"/>
+  </g>
+  <rect x="94" y="106" width="132" height="6" fill="#54639E"/>
+  <rect x="88" y="112" width="144" height="6" fill="#54639E"/>
+
+  <!-- chart -->
+  <line x1="248" y1="118" x2="300" y2="118" stroke="#54639E" stroke-width="2"/>
+  <rect x="252" y="96" width="10" height="22" rx="1.5" fill="#8d98c4"/>
+  <rect x="268" y="82" width="10" height="36" rx="1.5" fill="#8d98c4"/>
+  <rect x="284" y="64" width="10" height="54" rx="1.5" fill="#54639E"/>
+</svg>

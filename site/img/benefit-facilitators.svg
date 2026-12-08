@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" width="320" height="140">
+  <!-- Facilitators: a hub connecting people and organizations -->
+  <rect width="320" height="140" fill="#e8f3ec"/>
+
+  <!-- links: from the hub, and a few between the others -->
+  <g stroke="#7fae8f" stroke-width="2">
+    <line x1="160" y1="66" x2="72" y2="40"/>
+    <line x1="160" y1="66" x2="66" y2="102"/>
+    <line x1="160" y1="66" x2="248" y2="40"/>
+    <line x1="160" y1="66" x2="254" y2="102"/>
+    <line x1="160" y1="66" x2="160" y2="116"/>
+  </g>
+  <g stroke="#b5d3bf" stroke-width="1.5" stroke-dasharray="4 3">
+    <line x1="72" y1="40" x2="66" y2="102"/>
+    <line x1="248" y1="40" x2="254" y2="102"/>
+    <line x1="72" y1="40" x2="112" y2="20"/>
+    <line x1="248" y1="40" x2="210" y2="20"/>
+    <line x1="66" y1="102" x2="116" y2="124"/>
+    <line x1="254" y1="102" x2="206" y2="124"/>
+    <line x1="160" y1="116" x2="116" y2="124"/>
+    <line x1="160" y1="116" x2="206" y2="124"/>
+  </g>
+  <g fill="#b5d3bf">
+    <circle cx="112" cy="20" r="5"/>
+    <circle cx="210" cy="20" r="5"/>
+    <circle cx="116" cy="124" r="5"/>
+    <circle cx="206" cy="124" r="5"/>
+  </g>
+
+  <!-- the people around the hub -->
+  <g fill="#7fae8f">
+    <circle cx="72" cy="40" r="14"/>
+    <circle cx="66" cy="102" r="14"/>
+    <circle cx="248" cy="40" r="14"/>
+    <circle cx="254" cy="102" r="14"/>
+    <circle cx="160" cy="116" r="12"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="72" cy="36" r="4"/><path d="M65 48 a7 6 0 0 1 14 0 Z"/>
+    <circle cx="66" cy="98" r="4"/><path d="M59 110 a7 6 0 0 1 14 0 Z"/>
+    <circle cx="248" cy="36" r="4"/><path d="M241 48 a7 6 0 0 1 14 0 Z"/>
+    <circle cx="254" cy="98" r="4"/><path d="M247 110 a7 6 0 0 1 14 0 Z"/>
+    <circle cx="160" cy="113" r="3.5"/><path d="M154 123 a6 5 0 0 1 12 0 Z"/>
+  </g>
+
+  <!-- the hub -->
+  <circle cx="160" cy="66" r="22" fill="#2f6b45"/>
+  <circle cx="153" cy="66" r="8" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+  <circle cx="167" cy="66" r="8" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+</svg>
