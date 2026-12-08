@@ -21,6 +21,29 @@
     .intro h1 { font-size: 2rem; font-weight: 700; color: #513773; line-height: 1.25; margin-bottom: 18px; }
     .intro p  { font-size: 1rem; line-height: 1.75; color: #444; }
 
+    /* ── Benefits: businesses / governments / facilitators ─ */
+    .benefits { max-width: 860px; margin: 0 auto; padding: 0 40px 44px; }
+    .benefits > h2 { font-size: 1.35rem; font-weight: 700; color: #513773; margin-bottom: 18px; }
+    .benefit-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;
+    }
+    .benefit {
+      background: #fff; border: 1px solid #e9e6ef; border-top: 4px solid var(--accent);
+      border-radius: 12px; padding: 22px 22px 20px;
+      box-shadow: 0 1px 2px rgba(30,20,50,0.04), 0 4px 16px rgba(30,20,50,0.05);
+    }
+    .benefit h3 { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+    .benefit .who { font-size: 0.82rem; line-height: 1.5; color: #6b6b76; margin-top: 4px; }
+    .benefit ul { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .benefit li {
+      position: relative; padding-left: 16px;
+      font-size: 0.9rem; line-height: 1.6; color: #444;
+    }
+    .benefit li::before {
+      content: ''; position: absolute; left: 0; top: 0.62em;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    }
+
     /* ── Perspective cards ───────────────────────────────── */
     .perspectives {
       max-width: 860px; margin: 0 auto; padding: 0 40px 60px;
@@ -66,6 +89,8 @@
       .intro { padding: 32px 20px 24px; }
       .intro h1 { font-size: 1.5rem; margin-bottom: 14px; }
       .intro p { font-size: 0.95rem; line-height: 1.65; }
+      .benefits { padding: 0 20px 32px; }
+      .benefit-grid { gap: 16px; }
       .perspectives { padding: 0 20px 40px; gap: 16px; }
       .card { padding: 22px; }
       .card .preview { width: calc(100% + 44px); margin: -22px -22px 6px; }
@@ -89,6 +114,56 @@
           research institutions and businesses that are advancing knowledge across the sector.
       </p>
     </div>
+
+    <section class="benefits" aria-labelledby="benefits-title">
+      <h2 id="benefits-title">Who the TELL is for</h2>
+      <div class="benefit-grid">
+        <div class="benefit" style="--accent: #513773">
+          <h3>Businesses</h3>
+          <p class="who">Brands, producers, suppliers, retailers and recyclers</p>
+          <ul>
+            <li>Find suppliers, producers and customers by what they actually do,
+                where they are and where they sit in the supply chain.</li>
+            <li>See which companies already work on circularity and digitalization,
+                and find partners with experience in funded research projects.</li>
+            <li>Be found by others: check how your company is described, and add
+                or correct its data.</li>
+            <li>Keep up with research through the articles of open-access textile
+                journals in the deep dive.</li>
+          </ul>
+        </div>
+
+        <div class="benefit" style="--accent: #54639E">
+          <h3>Governments</h3>
+          <p class="who">Municipalities, provinces and national policy makers</p>
+          <ul>
+            <li>See where textile activity is concentrated, region by region and
+                city by city.</li>
+            <li>Spot which parts of the supply chain are strong in a region and
+                which are thin or missing.</li>
+            <li>Follow where research funding goes, which organizations take part
+                and how they connect to partners across the EU.</li>
+            <li>Export the data behind any selection to support policy, monitoring
+                and regional plans.</li>
+          </ul>
+        </div>
+
+        <div class="benefit" style="--accent: #2f6b45">
+          <h3>Facilitators</h3>
+          <p class="who">Clusters, branch associations, knowledge institutions and innovation brokers</p>
+          <ul>
+            <li>Bring together the organizations working on a shared theme, such as
+                recycling or workwear, by filtering on its keywords.</li>
+            <li>Build consortia for funding calls from organizations with a track
+                record in the research theme.</li>
+            <li>View the members of a consortium together on the map and in the
+                charts.</li>
+            <li>Send partners a company profile as a single link, or a filtered
+                selection as a spreadsheet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
     <div class="perspectives">
       <a class="card" href="dashboard/">
