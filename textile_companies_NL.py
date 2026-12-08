@@ -1060,8 +1060,25 @@ app.layout = html.Div([
             html.Button('×', id='profile-close', n_clicks=0, className='tell-profile-close',
                         title='Close'),
             dcc.Loading(html.Div(id='profile-body'), type='dot', color=nte_violet),
+            # A link that opens the dashboard on this profile (see "Shareable
+            # profile links" below). The address is shown as well as copied:
+            # inside an iframe the browser may refuse the clipboard.
+            html.Div([
+                html.Label('Share this profile', htmlFor='profile-share-url',
+                           className='tell-profile-share-label'),
+                html.Div([
+                    dcc.Input(id='profile-share-url', type='text', value='', readOnly=True,
+                              className='tell-profile-share-url'),
+                    html.Button('Copy link', id='profile-share-copy', n_clicks=0,
+                                className='tell-profile-share-copy'),
+                ], className='tell-profile-share-row'),
+            ], id='profile-share', className='tell-profile-share', style={'display': 'none'}),
         ], className='tell-profile', role='dialog'),
     ], id='profile-overlay', className='tell-profile-overlay', style={'display': 'none'}),
+    # The page address; its ?company= opens a profile (toggle_profile).
+    dcc.Location(id='url', refresh=False),
+    # The profile key (see profile_key) of the open profile, None when closed.
+    dcc.Store(id='profile-key', data=None),
 
     # ── Usage tracking plumbing (hidden) ──────────────────────────────────────
     dcc.Store(id='session-id', storage_type='session'),
@@ -1071,7 +1088,9 @@ app.layout = html.Div([
     dcc.Store(id='trk-click-sink'),
     dcc.Store(id='trk-chart-sink'),
     dcc.Store(id='trk-cloud-sink'),
+    dcc.Store(id='trk-share-sink'),
     dcc.Store(id='axis-click-sink'),
+    dcc.Store(id='share-sink'),
 
 ], className='tell-app', style={'fontFamily': 'Inter, sans-serif', 'padding': '20px', 'maxWidth': '1400px', 'margin': 'auto'}),
 ])
@@ -1242,27 +1261,125 @@ def update_selected_city(click_data, active_cell, current_city):
 
 
 # ── Company profile callback ──────────────────────────────────────────────────
+# A profile has its own address, <dashboard>/?company=<key>, which opens the
+# dashboard with that profile shown. The key is the organization's database id,
+# which stays the same when the data is reloaded; the Excel fallback has no id,
+# so there it is the row number.
+def profile_key(row_id):
+    if 'id' in data.columns and _present(data.at[row_id, 'id']) is not None:
+        return str(int(data.at[row_id, 'id']))
+    return str(row_id)
+
+
+_ROW_BY_PROFILE_KEY = {}
+for _row_id in data.index:
+    _ROW_BY_PROFILE_KEY.setdefault(profile_key(_row_id), _row_id)
+
+
+def _linked_company(search):
+    """The ?company= value of a page address's query string, or None."""
+    from urllib.parse import parse_qs
+    values = parse_qs((search or '').lstrip('?')).get('company')
+    return values[0].strip() if values and values[0].strip() else None
+
+
 @app.callback(
     Output('profile-overlay', 'style'),
     Output('profile-body',    'children'),
     Output('company-table',   'active_cell'),
+    Output('profile-key',     'data'),
     Input('company-table',    'active_cell'),
     Input('profile-close',    'n_clicks'),
     Input('profile-backdrop', 'n_clicks'),
+    Input('url',              'search'),
+    State('session-id',       'data'),
     prevent_initial_call=True,
 )
-def toggle_profile(active_cell, _close, _backdrop):
-    hidden = {'display': 'none'}
+def toggle_profile(active_cell, _close, _backdrop, search, session_id):
+    hidden, shown = {'display': 'none'}, {'display': 'flex'}
+    unchanged = (dash.no_update,) * 4
+    if ctx.triggered_id == 'url':
+        # Opened from a shared link. The Location only reports the address the
+        # page was loaded with (and back/forward), not the ones set below.
+        key = _linked_company(search)
+        if key is None:
+            return unchanged
+        row_id = _ROW_BY_PROFILE_KEY.get(key)
+        if row_id is None:
+            return shown, html.P('The company this link points to is not in the dashboard '
+                                 '(any more).', className='tell-profile-muted'), \
+                dash.no_update, None
+        log_event(session_id, 'profile_link_open', {
+            'company': data.at[row_id, 'trade_name'], 'key': key})
+        return shown, company_profile(data.loc[row_id]), dash.no_update, key
     if ctx.triggered_id != 'company-table':
-        return hidden, dash.no_update, dash.no_update
+        return hidden, dash.no_update, dash.no_update, None
     if not active_cell or active_cell.get('column_id') != 'trade_name':
-        return dash.no_update, dash.no_update, dash.no_update
+        return unchanged
     row_id = active_cell.get('row_id')
     if row_id not in data.index:
-        return dash.no_update, dash.no_update, dash.no_update
+        return unchanged
     # Clearing the active cell lets the same name be clicked again after the
     # profile is closed; the table only reports a click that changes it.
-    return {'display': 'flex'}, company_profile(data.loc[row_id]), None
+    return shown, company_profile(data.loc[row_id]), None, profile_key(row_id)
+
+
+# The open profile's address goes into the address bar, and into the share box
+# in full. replaceState rather than pushState: opening ten profiles should not
+# take ten presses of Back to leave the page. The other query parameters stay.
+app.clientside_callback(
+    """
+    function(key) {
+        var url = new URL(window.location.href);
+        if (key) { url.searchParams.set('company', key); }
+        else { url.searchParams.delete('company'); }
+        try { window.history.replaceState(window.history.state, '', url.toString()); }
+        catch (e) { /* e.g. a sandboxed frame; the share box still has the link */ }
+        return key ? [url.toString(), {}] : ['', {display: 'none'}];
+    }
+    """,
+    Output('profile-share-url', 'value'),
+    Output('profile-share',     'style'),
+    Input('profile-key', 'data'),
+)
+
+
+# Copy the link. The asynchronous clipboard needs permission inside a
+# cross-origin iframe, so when it is refused the old execCommand is tried on
+# the selected address, and failing that the address is left selected for
+# Ctrl+C.
+app.clientside_callback(
+    """
+    function(n, link) {
+        var noUpdate = window.dash_clientside.no_update;
+        if (!n || !link) { return noUpdate; }
+        var setLabel = function(text) {
+            window.dash_clientside.set_props('profile-share-copy', {children: text});
+            clearTimeout(window.__tellShareReset);
+            window.__tellShareReset = setTimeout(function() {
+                window.dash_clientside.set_props('profile-share-copy', {children: 'Copy link'});
+            }, 2000);
+        };
+        var fallback = function() {
+            var input = document.getElementById('profile-share-url');
+            if (input) { input.focus(); input.select(); }
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) {}
+            setLabel(ok ? 'Copied ✓' : 'Press Ctrl+C');
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(link).then(function() { setLabel('Copied ✓'); }, fallback);
+        } else {
+            fallback();
+        }
+        return noUpdate;
+    }
+    """,
+    Output('share-sink', 'data'),
+    Input('profile-share-copy', 'n_clicks'),
+    State('profile-share-url', 'value'),
+    prevent_initial_call=True,
+)
 
 
 def select_companies(regions, companies, keywords, cities, consortiums,
@@ -1895,6 +2012,23 @@ def track_cloud_clicks(_clicks, session_id):
     dropdown."""
     if isinstance(ctx.triggered_id, dict) and any(t['value'] for t in ctx.triggered):
         log_event(session_id, 'cloud_click', {'keyword': ctx.triggered_id['tag']})
+    return dash.no_update
+
+
+@app.callback(
+    Output('trk-share-sink', 'data'),
+    Input('profile-share-copy', 'n_clicks'),
+    State('profile-key', 'data'),
+    State('session-id', 'data'),
+    prevent_initial_call=True,
+)
+def track_profile_share(n_clicks, key, session_id):
+    """Record "Copy link" in a company profile. Opening such a link is logged
+    as profile_link_open by toggle_profile."""
+    row_id = _ROW_BY_PROFILE_KEY.get(key)
+    if n_clicks and row_id is not None:
+        log_event(session_id, 'profile_link_copy', {
+            'company': data.at[row_id, 'trade_name'], 'key': key})
     return dash.no_update
 
 

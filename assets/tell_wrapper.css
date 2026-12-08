@@ -230,6 +230,31 @@ body { margin: 0; background: #f7f7f5; font-family: 'Inter', sans-serif; color: 
 .tell-profile-email:hover { text-decoration: underline; }
 /* Profiles show every keyword; give the list more room than a table cell */
 .tell-profile-keywords { max-height: 180px; }
+/* Share this profile: its address and a copy button */
+.tell-profile-share { border-top: 1px solid #eeecf2; padding-top: 14px; margin-top: 14px; }
+.tell-profile-share-label {
+    display: block; margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.7px;
+    text-transform: uppercase; color: #513773;
+}
+.tell-profile-share-row { display: flex; gap: 8px; }
+/* Dash 4 puts the className on the wrapper around the <input>, not on the input */
+.tell-profile-share-row .tell-profile-share-url {
+    flex: 1; width: auto; min-width: 0; height: 36px; box-sizing: border-box;
+    border: 1px solid #cfc6dd; border-radius: 8px; background: #f7f5fa; overflow: hidden;
+}
+.tell-profile-share-row .tell-profile-share-url:focus-within { outline: 2px solid #513773; border-color: #513773; }
+.tell-profile-share-url input {
+    width: 100%; height: 100%; box-sizing: border-box; padding: 0 10px;
+    border: none; background: transparent; outline: none;
+    font-family: inherit; font-size: 13px; color: #2c2c2c;
+}
+.tell-profile-share-copy {
+    height: 36px; min-width: 110px; padding: 0 16px; border: none; border-radius: 8px;
+    background: #513773; color: #fff; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.tell-profile-share-copy:hover { background: #412b5d; }
+.tell-profile-share-copy:focus-visible { outline: 2px solid #513773; outline-offset: 2px; }
 
 /* ── "Profile a website" page (website_profile.py) ────────────────────── */
 .tell-wp { max-width: 720px; margin: 0 auto; padding: 36px 20px 60px; }
