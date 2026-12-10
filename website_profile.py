@@ -55,6 +55,7 @@ import dash
 from dash import Input, Output, State, dcc, html
 
 import keyword_forms
+import link_preview
 import stakeholder_class
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -436,7 +437,10 @@ def register(server, base, scraper_dir, data, forms, company_profile, load_detai
         # The answer's buttons and dropdowns come with each profile
         suppress_callback_exceptions=True,
         external_stylesheets=['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'],
-        meta_tags=[{'name': 'viewport', 'content': 'width=device-width, initial-scale=1'}])
+        meta_tags=link_preview.meta_tags(
+            'Profile a website – TELL',
+            "Enter a company's website to see how the TELL classifies it: "
+            'its place in the textile supply chain and its keywords.'))
 
     app.layout = html.Div([
         html.Header([

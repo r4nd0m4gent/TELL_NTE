@@ -5,6 +5,7 @@ from datetime import datetime
 import dash
 from dash import dcc, html, Input, Output, State, ALL
 import pandas as pd
+import link_preview
 
 # ── Data sources ─────────────────────────────────────────────────────────────
 # Company names are loaded from the MySQL database (primary). If the database
@@ -242,6 +243,10 @@ app = dash.Dash(__name__,
     external_stylesheets=['https://fonts.googleapis.com/css2?family=Inter&display=swap'],
     suppress_callback_exceptions=True,
     requests_pathname_prefix='/contribute/',
+    title='Contribute – TELL',
+    meta_tags=link_preview.meta_tags(
+        'Contribute – TELL',
+        'Add or update a textile company in the Textile Ecosystem Living Lab.'),
 )
 
 server = app.server

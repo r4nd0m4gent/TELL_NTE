@@ -18,6 +18,7 @@ import classification
 import article_summary
 import website_profile
 import keyword_forms
+import link_preview
 
 # ── Colors ────────────────────────────────────────────────────────────────────
 nte_violet   = '#513773'
@@ -494,8 +495,12 @@ app = dash.Dash(
     suppress_callback_exceptions=True,
     # /dashboard/ in production; the dev preview runs at /dev/dashboard/
     url_base_pathname=os.getenv('TELL_URL_BASE', '/dashboard/'),
-    meta_tags=[{'name': 'viewport',
-                'content': 'width=device-width, initial-scale=1'}],
+    title='Textile companies in the Netherlands – TELL',
+    meta_tags=link_preview.meta_tags(
+        'Textile companies in the Netherlands – TELL',
+        'Map of textile, clothing, leather and footwear companies across the Netherlands, '
+        'with their business specializations. Search and filter by keyword, region and '
+        'supply-chain role.'),
 )
 server = app.server  # WSGI entry point for Gunicorn
 
