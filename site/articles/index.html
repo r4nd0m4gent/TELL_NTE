@@ -239,7 +239,7 @@ footer a{color:var(--blue);text-decoration:none}
     <img src="https://newtexeco.nl/wp-content/uploads/2023/12/logo_2x.png" alt="NewTexEco">
   </a>
   <h1 class="tell-page-title">Journal articles</h1>
-  <a class="tell-home" href="../network/" title="Back to the research network"><span aria-hidden="true">←</span> Back</a>
+  <a class="tell-home" id="tell-back" href="../" title="Back to the TELL home page"><span aria-hidden="true">←</span> Back</a>
   <a class="tell-deep" href="./" aria-current="page" title="Search the articles of open-access textile journals">Deep dive</a>
 </header>
 
@@ -341,6 +341,38 @@ footer a{color:var(--blue);text-decoration:none}
 </footer>
 
 <script>
+// ══════════════════════════════════════════════════════════════════════════
+// BACK: to the page the deep dive was opened from
+// ══════════════════════════════════════════════════════════════════════════
+// The company map and the research network both have a "Deep dive" button.
+// Back returns to whichever one sent the visitor, at its own URL (so with its
+// filters or selected company). The page is remembered for the tab, so Back
+// still works after a reload or a visit to a publisher's site. Arrived any
+// other way (a shared link, the home page), Back goes to the home page.
+(function(){
+  const back=document.getElementById('tell-back');
+  const KEY='tell-articles-back';
+  // Relative, so the paths are right under /dev/ too
+  const origins=[
+    {path:new URL('../dashboard/',location.href).pathname, title:'Back to business activity and specializations'},
+    {path:new URL('../network/',location.href).pathname,   title:'Back to the research funding network'},
+  ];
+  const known=url=>origins.find(o=>url.startsWith(o.path));
+  let from=null;
+  try{
+    const ref=document.referrer?new URL(document.referrer):null;
+    if(ref && ref.origin===location.origin && !ref.pathname.startsWith(location.pathname)){
+      // Came from another TELL page: that page decides
+      from=ref.pathname+ref.search+ref.hash;
+      if(known(from)) sessionStorage.setItem(KEY, from); else { sessionStorage.removeItem(KEY); from=null; }
+    }else{
+      from=sessionStorage.getItem(KEY);
+    }
+  }catch(e){ /* no sessionStorage: Back goes home */ }
+  const o=from && known(from);
+  if(o){ back.href=from; back.title=o.title; }
+})();
+
 // ══════════════════════════════════════════════════════════════════════════
 // USAGE TRACKING
 // ══════════════════════════════════════════════════════════════════════════
